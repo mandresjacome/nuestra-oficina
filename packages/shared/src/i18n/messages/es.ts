@@ -635,4 +635,11 @@ export const es: Partial<I18nMessages> = {
   openRecentDenied: 'El navegador no pudo leer ese archivo. Prueba con «Abrir».',
   paragraphOptions: 'Párrafo',
   paragraphOptionsHint: 'Párrafo: alineación, sangrías, espaciado e interlineado',
+  updateTitle: 'Hay una versión nueva',
+  updateBody: 'Esta ventana se vuelve a cargar, con este mismo documento.',
+  updateUnsavedBody:
+    'Tienes cambios sin guardar. Guárdalos primero y luego vuelve a tocar la campanita para actualizar.',
+  updateConfirm: 'Actualizar',
+  updateSave: 'Guardar',
+  updateLater: 'Después',
 };

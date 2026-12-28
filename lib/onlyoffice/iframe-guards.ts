@@ -21,6 +21,7 @@ import { installAssistantFocusGuard } from './guards/assistant-focus';
 import { installStyleGallery } from './guards/style-gallery';
 import { installParagraphOptions } from './guards/paragraph-options';
 import { installFileMenu } from './guards/file-menu';
+import { installUpdateBell } from './guards/update-bell';
 
 /**
  * Same-origin preparation of the editor iframe, applied from onAppReady and
@@ -80,6 +81,7 @@ export function prepareEditorIframe(): boolean {
       const styleGalleryInstalled = installStyleGallery(win);
       const paragraphOptionsInstalled = installParagraphOptions(win);
       const fileMenuInstalled = installFileMenu(win);
+      const updateBellInstalled = installUpdateBell(win);
       installSeriesSettingsGuard(win);
       installStdevaGuard(win);
       const fontLoadAccelerated = installFontLoadAcceleration(win);
@@ -107,6 +109,7 @@ export function prepareEditorIframe(): boolean {
         styleGalleryInstalled &&
         paragraphOptionsInstalled &&
         fileMenuInstalled &&
+        updateBellInstalled &&
         // Font acceleration needs the loader, which lands late in the boot;
         // stopping the poll before that leaves the serial vendor path in place.
         fontLoadAccelerated

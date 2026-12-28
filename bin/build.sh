@@ -104,6 +104,9 @@ node ./bin/offline-assets.mjs "$DIST_DIR"
 # Our own pages: the front page and the three installable programs.
 node office-home/build.mjs "$DIST_DIR"
 
+# What an open window compares itself with to offer an update.
+node bin/app-version.mjs "$DIST_DIR"
+
 # Inject the version stamps into sw.js.
 #
 # Two of them, and the difference is the point. The build stamp names the core

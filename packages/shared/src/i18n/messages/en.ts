@@ -616,4 +616,10 @@ export const en: I18nMessages = {
   openRecentDenied: 'The browser could not read that file. Try again with Open.',
   paragraphOptions: 'Paragraph',
   paragraphOptionsHint: 'Paragraph: alignment, indents, spacing and line spacing',
+  updateTitle: 'A new version is available',
+  updateBody: 'This window loads again, with this same document.',
+  updateUnsavedBody: 'You have unsaved changes. Save them first, then click the bell again to update.',
+  updateConfirm: 'Update',
+  updateSave: 'Save',
+  updateLater: 'Later',
 };

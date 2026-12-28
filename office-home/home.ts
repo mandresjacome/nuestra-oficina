@@ -1,5 +1,6 @@
 import { deleteDoc, pruneExpired } from '../lib/history/store';
 import { stashPendingFile } from '../lib/pending-open';
+import { onNewVersion } from '../lib/new-version';
 import { pickFile } from '../lib/pick-file';
 import {
   forgetRecentFile,
@@ -106,6 +107,12 @@ for (const button of document.querySelectorAll<HTMLElement>('[data-dialog]')) {
     if (event.target === dialog && !inside) dialog.close();
   });
 }
+onNewVersion(() => {
+  const bell = document.querySelector<HTMLElement>('[data-update]');
+  if (bell) bell.hidden = false;
+});
+document.querySelector('[data-reload]')?.addEventListener('click', () => location.reload());
+
 // Only Windows leaves the files of an installed page without an icon.
 for (const element of document.querySelectorAll<HTMLElement>('[data-windows]'))
   element.hidden = !navigator.userAgent.includes('Windows');

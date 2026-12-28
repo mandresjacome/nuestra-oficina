@@ -21,6 +21,7 @@ const PATHS = {
   install: '<path d="M12 4v10M8 10l4 4 4-4M4 18v2h16v-2"/>',
   file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M12 18v-6M9.5 14.5L12 12l2.5 2.5"/>',
   moon: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',
+  bell: '<path d="M5 17h14c-1.5-1.5-2-3-2-6.5a5 5 0 0 0-10 0C7 14 6.5 15.5 5 17zM10 20a2 2 0 0 0 4 0"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/>',
 };
 const icon = (name, className = '') =>
@@ -43,6 +44,7 @@ const bar = ({ name, art, home, install }) => `
     <header class="bar">
       <a class="brand" href="${home}"><img src="/icons/${art}/64.png" alt="" />${name}</a>
       ${install ? `<button type="button" class="ghost browser-only" data-install>${icon('install')}Instalar</button>` : ''}
+      <button type="button" class="round update" data-dialog="update" data-update title="Hay una versión nueva" aria-label="Hay una versión nueva" hidden>${icon('bell')}</button>
       <button type="button" class="round" data-theme-toggle title="Modo claro u oscuro" aria-label="Modo claro u oscuro">${icon('moon', 'moon')}${icon('sun', 'sun')}</button>
     </header>`;
 const foot = (app) => `
@@ -52,6 +54,11 @@ const foot = (app) => `
       <button type="button" data-dialog="icons" data-windows hidden>Íconos en Windows</button>
       <button type="button" data-dialog="license">Licencia y código</button>
     </footer>
+    <dialog class="dialog" id="update" aria-labelledby="update-title">
+      <h2 id="update-title">Hay una versión nueva</h2>
+      <p>Al actualizar, esta página se vuelve a cargar. Tus archivos y tus recientes se quedan como están.</p>
+      <form method="dialog"><button class="ghost">Después</button><button type="button" class="primary" data-reload>Actualizar</button></form>
+    </dialog>
     <dialog class="dialog" id="icons" aria-labelledby="icons-title">
       <h2 id="icons-title">Íconos para tus archivos</h2>
       <p>Para que los archivos de Word, Excel y PowerPoint muestren el ícono de estas aplicaciones. Se hace una vez en cada computador con Windows, con las aplicaciones ya instaladas.</p>

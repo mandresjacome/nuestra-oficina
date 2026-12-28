@@ -550,7 +550,7 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   // Deployment probes must never receive an offline or stale cached marker.
-  if (url.pathname === '/build-identity.json') return;
+  if (url.pathname === '/build-identity.json' || url.pathname === '/version.txt') return;
 
   // API responses are never offline assets.
   if (url.pathname.startsWith('/api/')) return;

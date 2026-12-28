@@ -647,4 +647,11 @@ export const de: Partial<I18nMessages> = {
   openRecentDenied: 'Der Browser konnte diese Datei nicht lesen. Versuche es mit „Öffnen“.',
   paragraphOptions: 'Absatz',
   paragraphOptionsHint: 'Absatz: Ausrichtung, Einzüge, Abstände und Zeilenabstand',
+  updateTitle: 'Eine neue Version ist verfügbar',
+  updateBody: 'Dieses Fenster wird mit demselben Dokument neu geladen.',
+  updateUnsavedBody:
+    'Du hast nicht gespeicherte Änderungen. Speichere sie zuerst und klicke dann erneut auf die Glocke, um zu aktualisieren.',
+  updateConfirm: 'Aktualisieren',
+  updateSave: 'Speichern',
+  updateLater: 'Später',
 };

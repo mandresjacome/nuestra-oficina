@@ -589,4 +589,10 @@ export const zhCN: I18nMessages = {
   openRecentDenied: '浏览器无法读取该文件，请使用“打开”重试。',
   paragraphOptions: '段落',
   paragraphOptionsHint: '段落：对齐、缩进、间距和行距',
+  updateTitle: '有新版本可用',
+  updateBody: '此窗口将重新加载，并打开同一文档。',
+  updateUnsavedBody: '你有未保存的更改。请先保存，然后再次点击铃铛进行更新。',
+  updateConfirm: '更新',
+  updateSave: '保存',
+  updateLater: '稍后',
 };

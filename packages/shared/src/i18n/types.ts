@@ -602,4 +602,10 @@ export interface I18nMessages {
   openRecentDenied: string;
   paragraphOptions: string;
   paragraphOptionsHint: string;
+  updateTitle: string;
+  updateBody: string;
+  updateUnsavedBody: string;
+  updateConfirm: string;
+  updateSave: string;
+  updateLater: string;
 }

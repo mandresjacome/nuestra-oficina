@@ -626,4 +626,10 @@ export const pt: Partial<I18nMessages> = {
   openRecentDenied: 'O navegador não conseguiu ler esse arquivo. Tente com “Abrir”.',
   paragraphOptions: 'Parágrafo',
   paragraphOptionsHint: 'Parágrafo: alinhamento, recuos, espaçamento e entrelinhas',
+  updateTitle: 'Há uma nova versão',
+  updateBody: 'Esta janela será recarregada com este mesmo documento.',
+  updateUnsavedBody: 'Você tem alterações não salvas. Salve primeiro e depois toque no sino novamente para atualizar.',
+  updateConfirm: 'Atualizar',
+  updateSave: 'Salvar',
+  updateLater: 'Depois',
 };

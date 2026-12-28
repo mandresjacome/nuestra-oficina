@@ -625,4 +625,10 @@ export const ja: Partial<I18nMessages> = {
   openRecentDenied: 'ブラウザーがこのファイルを読み取れませんでした。「開く」からお試しください。',
   paragraphOptions: '段落',
   paragraphOptionsHint: '段落：配置、インデント、間隔、行間',
+  updateTitle: '新しいバージョンがあります',
+  updateBody: 'このウィンドウを再読み込みし、同じ文書を開きます。',
+  updateUnsavedBody: '保存されていない変更があります。先に保存してから、もう一度ベルをクリックして更新してください。',
+  updateConfirm: '更新',
+  updateSave: '保存',
+  updateLater: 'あとで',
 };

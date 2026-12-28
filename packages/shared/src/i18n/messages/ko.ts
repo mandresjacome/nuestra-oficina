@@ -607,4 +607,10 @@ export const ko: Partial<I18nMessages> = {
   openRecentDenied: '브라우저가 이 파일을 읽지 못했습니다. ‘열기’로 다시 시도해 보세요.',
   paragraphOptions: '단락',
   paragraphOptionsHint: '단락: 맞춤, 들여쓰기, 간격 및 줄 간격',
+  updateTitle: '새 버전이 있습니다',
+  updateBody: '이 창을 다시 불러와 같은 문서를 엽니다.',
+  updateUnsavedBody: '저장하지 않은 변경 사항이 있습니다. 먼저 저장한 다음 종 아이콘을 다시 눌러 업데이트하세요.',
+  updateConfirm: '업데이트',
+  updateSave: '저장',
+  updateLater: '나중에',
 };

@@ -145,5 +145,7 @@
   Content-Type: text/javascript; charset=utf-8
 
 # Final build identity is a deploy probe, never an offline asset.
+/version.txt
+  Cache-Control: no-store
 /build-identity.json
   Cache-Control: no-store

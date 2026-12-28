@@ -145,6 +145,19 @@ svg.i {
 .ghost:hover {
   background: var(--raised);
 }
+.update {
+  position: relative;
+}
+.update::after {
+  content: '';
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent, var(--blue));
+}
 :root[data-theme='light'] .sun,
 :root[data-theme='dark'] .moon {
   display: none;
@@ -459,6 +472,12 @@ h1 {
 }
 .dialog .primary {
   margin-top: 0;
+}
+#update form {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
 }
 
 /* Installed: no offer to install, and no way out to pages of another program. */
