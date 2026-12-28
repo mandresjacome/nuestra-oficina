@@ -25,7 +25,9 @@ Los formatos viejos (`.doc`, `.xls`, `.ppt`) pueden perder detalles al guardarse
 
 ## Instalarlo
 
-- **Windows y Mac:** abrir la página en Chrome o Edge, entrar a cada aplicación y pulsar «Instalar».
+Se abre [nuestra-oficina.pages.dev](https://nuestra-oficina.pages.dev) y se instala desde el navegador.
+
+- **Windows y Mac:** en Chrome o Edge, entrar a cada aplicación y pulsar «Instalar».
 - **Celular:** en el menú del navegador, «Instalar aplicación» o «Agregar a inicio».
 
 ## Trabajar en el código
