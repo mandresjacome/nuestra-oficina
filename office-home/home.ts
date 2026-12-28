@@ -88,15 +88,23 @@ window.launchQueue?.setConsumer(({ files }) => {
       .catch(() => say('No se pudo leer ese archivo. Ábrelo desde aquí con «Abrir archivo».'));
 });
 
-const license = document.querySelector<HTMLDialogElement>('[data-license]');
-document.querySelector('[data-license-open]')?.addEventListener('click', () => license?.showModal());
-license?.addEventListener('click', (event) => {
-  // A click on the backdrop is reported on the dialog, outside its box.
-  const box = license.getBoundingClientRect();
-  const inside =
-    event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom;
-  if (event.target === license && !inside) license.close();
-});
+for (const button of document.querySelectorAll<HTMLElement>('[data-dialog]')) {
+  const dialog = document.querySelector<HTMLDialogElement>(`dialog#${button.dataset.dialog}`);
+  button.addEventListener('click', () => dialog?.showModal());
+  dialog?.addEventListener('click', (event) => {
+    // A click on the backdrop is reported on the dialog, outside its box.
+    const box = dialog.getBoundingClientRect();
+    const inside =
+      event.clientX >= box.left &&
+      event.clientX <= box.right &&
+      event.clientY >= box.top &&
+      event.clientY <= box.bottom;
+    if (event.target === dialog && !inside) dialog.close();
+  });
+}
+// Only Windows leaves the files of an installed page without an icon.
+for (const element of document.querySelectorAll<HTMLElement>('[data-windows]'))
+  element.hidden = !navigator.userAgent.includes('Windows');
 
 document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
   const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';

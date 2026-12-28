@@ -1,0 +1,2 @@
+# cmd.exe misreads scripts with bare line feeds, and the site is built on Linux.
+*.cmd text eol=crlf

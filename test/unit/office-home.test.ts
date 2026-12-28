@@ -38,6 +38,13 @@ describe('the three programs', () => {
     expect(Object.values(PROGRAM_COLORS)).toEqual(APPS.map(({ color }) => color));
   });
 
+  it('are the ones the Windows icon script looks for, in a file cmd.exe can read', () => {
+    const script = readFileSync('public/windows/iconos-nuestra-oficina.cmd', 'utf8');
+    expect(script).toContain(`$programas = ${APPS.map(({ name }) => `'${name}'`).join(', ')}\r\n`);
+    expect(script).not.toMatch(/[^\r]\n/);
+    expect(script.startsWith('@echo off')).toBe(true);
+  });
+
   it('keep the addresses people already installed', () => {
     expect(APPS.map(({ path }) => path)).toEqual(['documentos', 'hojas', 'presentaciones']);
   });

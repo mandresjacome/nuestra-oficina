@@ -14,7 +14,7 @@
 | **Nuestras Cuentas** | `.xlsx`, `.xls`, `.csv` |
 | **Nuestras Láminas** | `.pptx`, `.ppt`         |
 
-- **Se instalan por separado**, cada una con su icono y su ventana.
+- **Se instalan por separado**, cada una con su ícono y su ventana.
 - **Los editores son los de ONLYOFFICE**, en español.
 - **Los archivos nuevos** salen con Calibri 11, hoja carta, centímetros y pesos colombianos.
 - **Copias automáticas en el equipo**, por si se cierra sin guardar. Se borran solas a los 7 días sin usarlas.
@@ -28,6 +28,7 @@ Los formatos viejos (`.doc`, `.xls`, `.ppt`) pueden perder detalles al guardarse
 Se abre [nuestra-oficina.pages.dev](https://nuestra-oficina.pages.dev) y se instala desde el navegador.
 
 - **Windows y Mac:** en Chrome o Edge, entrar a cada aplicación y pulsar «Instalar».
+- **Íconos de los archivos en Windows:** en el pie de la página, «Íconos en Windows» descarga un archivo que se abre con doble clic, con las aplicaciones ya instaladas. Después, clic derecho en un archivo, «Abrir con», «Elegir otra aplicación», la aplicación y «Siempre». Para quitarlos: `iconos-nuestra-oficina.cmd -Quitar`.
 - **Celular:** en el menú del navegador, «Instalar aplicación» o «Agregar a inicio».
 
 ## Trabajar en el código
@@ -47,7 +48,8 @@ pnpm run test       # pruebas unitarias
 | -------------------------------------------- | ------------------------------------ |
 | Nombres, colores y textos de cada aplicación | `office-home/apps.mjs`               |
 | Portada y páginas de inicio                  | `office-home/build.mjs` y `home.css` |
-| Iconos                                       | `office-home/icons.mjs`              |
+| Íconos                                       | `office-home/icons.mjs`              |
+| Íconos de los archivos en Windows            | `public/windows/`                    |
 | Archivos en blanco                           | `public/blank/`                      |
 | Reparaciones al abrir y guardar archivos     | `lib/office-repair/`                 |
 

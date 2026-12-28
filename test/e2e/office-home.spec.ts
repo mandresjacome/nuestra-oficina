@@ -165,8 +165,27 @@ test('the licence opens over the page and closes', async ({ page }) => {
   await page.goto('/documentos/');
   const dialog = page.getByRole('dialog', { name: 'Licencia y código fuente' });
   await expect(dialog).toBeHidden();
-  await page.locator('[data-license-open]').click();
+  await page.locator('[data-dialog="license"]').click();
   await expect(dialog).toContainText(/Basado en ONLYOFFICE \d/);
   await dialog.getByRole('button', { name: 'Cerrar' }).click();
   await expect(dialog).toBeHidden();
+});
+
+test('Windows, and only Windows, is offered the icons for its files', async ({ browser, baseURL }) => {
+  const visit = async (userAgent: string) => {
+    const page = await browser.newPage({ baseURL, userAgent });
+    await page.goto('/');
+    await expect(page.locator('[data-dialog="license"]')).toBeVisible();
+    return page;
+  };
+  const mac = await visit('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/143.0.0.0');
+  await expect(mac.getByRole('button', { name: 'Íconos en Windows' })).toBeHidden();
+  await mac.close();
+
+  const page = await visit('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/143.0.0.0');
+  await page.getByRole('button', { name: 'Íconos en Windows' }).click();
+  const download = page.waitForEvent('download');
+  await page.getByRole('link', { name: 'Descarga este archivo' }).click();
+  expect((await download).suggestedFilename()).toBe('iconos-nuestra-oficina.cmd');
+  await page.close();
 });

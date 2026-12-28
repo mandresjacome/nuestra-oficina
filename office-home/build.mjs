@@ -49,9 +49,20 @@ const foot = (app) => `
     <footer class="foot">
       <p>2027 by <a href="${AUTHOR_URL}" target="_blank" rel="noopener">@MJacome</a></p>
       ${app ? `<a class="browser-only" href="/">Ver las tres</a>` : ''}
-      <button type="button" data-license-open>Licencia y código</button>
+      <button type="button" data-dialog="icons" data-windows hidden>Íconos en Windows</button>
+      <button type="button" data-dialog="license">Licencia y código</button>
     </footer>
-    <dialog class="dialog" data-license aria-labelledby="license-title">
+    <dialog class="dialog" id="icons" aria-labelledby="icons-title">
+      <h2 id="icons-title">Íconos para tus archivos</h2>
+      <p>Para que los archivos de Word, Excel y PowerPoint muestren el ícono de estas aplicaciones. Se hace una vez en cada computador con Windows, con las aplicaciones ya instaladas.</p>
+      <ol>
+        <li><a href="/windows/iconos-nuestra-oficina.cmd" download>Descarga este archivo</a>.</li>
+        <li>Ábrelo con doble clic. Si Windows muestra un aviso, pulsa «Más información» y «Ejecutar de todas formas».</li>
+        <li>Clic derecho en un archivo de Word, «Abrir con», «Elegir otra aplicación», Nuestros Textos, «Siempre». Haz lo mismo con uno de Excel y uno de PowerPoint.</li>
+      </ol>
+      <form method="dialog"><button class="primary">Cerrar</button></form>
+    </dialog>
+    <dialog class="dialog" id="license" aria-labelledby="license-title">
       <h2 id="license-title">Licencia y código fuente</h2>
       <p>${SUITE} es una versión modificada de ranuts/document, © ranuts y sus colaboradores, que usa los editores de ONLYOFFICE, © Ascensio System SIA. Es software libre con licencia AGPL-3.0. Se ofrece sin garantía y no es un producto oficial de ONLYOFFICE.</p>
       <p>${LINKS}</p>

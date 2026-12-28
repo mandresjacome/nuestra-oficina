@@ -101,7 +101,7 @@ test.describe('neutral editor presentation and legal notices', () => {
 test.describe('trademark notice (AGPL-3.0 Section 7(e))', () => {
   test('the front page states whose editors these are', async ({ page }) => {
     await page.goto('/');
-    await page.locator('[data-license-open]').click();
+    await page.locator('[data-dialog="license"]').click();
     const licence = page.getByRole('dialog');
     await expect(licence).toContainText('los editores de ONLYOFFICE, © Ascensio System SIA');
     await expect(licence).toContainText('no es un producto oficial de ONLYOFFICE');
