@@ -18,6 +18,7 @@ import { installAboutSourceNotice } from './guards/about-source';
 import { installBadImageUrlGuard } from './guards/bad-image-url';
 import { installX2tWorkerProxy } from './guards/x2t-worker';
 import { installAssistantFocusGuard } from './guards/assistant-focus';
+import { installStyleGallery } from './guards/style-gallery';
 
 /**
  * Same-origin preparation of the editor iframe, applied from onAppReady and
@@ -74,6 +75,7 @@ export function prepareEditorIframe(): boolean {
       const imagePipelineInstalled = installServerlessImagePipeline(win);
       const longActionGuarded = installLongActionLeakGuard(win);
 
+      const styleGalleryInstalled = installStyleGallery(win);
       installSeriesSettingsGuard(win);
       installStdevaGuard(win);
       const fontLoadAccelerated = installFontLoadAcceleration(win);
@@ -98,6 +100,7 @@ export function prepareEditorIframe(): boolean {
         x2tWorkerProxied &&
         wasmBinaryHandled &&
         assistantFocusGuarded &&
+        styleGalleryInstalled &&
         // Font acceleration needs the loader, which lands late in the boot;
         // stopping the poll before that leaves the serial vendor path in place.
         fontLoadAccelerated

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { APPS } from '../../office-home/apps.mjs';
 import { editorOf, manifestOf } from '../../office-home/build.mjs';
 import { homePath, isEditorRoute } from '../../lib/app-home';
+import { PROGRAM_COLORS } from '../../lib/onlyoffice/guards/chrome';
 
 const editor = readFileSync('editor.html', 'utf8').replace(
   '<head>',
@@ -31,6 +32,10 @@ describe('the three programs', () => {
       expect(file_handlers.map(({ action }) => action)).toEqual([scope]);
       for (const { accept } of file_handlers) expect(Object.keys(accept)).not.toContain('undefined');
     }
+  });
+
+  it('have an editor bar in the colour of their icon', () => {
+    expect(Object.values(PROGRAM_COLORS)).toEqual(APPS.map(({ color }) => color));
   });
 
   it('keep the addresses people already installed', () => {

@@ -23,6 +23,8 @@ export function injectLocalChromeCss(doc: Document): void {
       '.btn-current-user, #tlb-box-users { display: none !important; }',
       '#header-logo, .brand-logo, .asc-about-office, #id-about-company-logo { display: none !important; }',
       '#id-about-licensor-logo .asc-about-version:not(#id-about-licensor-version-name) { display: none !important; }',
+      // `body` outranks the theme's own `:root .theme-classic-light`.
+      `:root body.theme-classic-light { ${programColorsCss} }`,
       `@media (max-width: ${COMPACT_VIEWPORT_MAX_WIDTH}px), (pointer: coarse) and (max-height: ${COMPACT_VIEWPORT_MAX_WIDTH}px) {`,
       '  [data-layout-name="rightMenu"] { display: none !important; }',
       '}',
@@ -44,3 +46,18 @@ export function injectLocalChromeCss(doc: Document): void {
     }
   }
 }
+
+/** Each program's bar in the `color` of its icon (office-home/apps.mjs), by the vendor's name for the editor. */
+export const PROGRAM_COLORS = {
+  document: '#0265dc',
+  spreadsheet: '#0a7a4b',
+  presentation: '#c2410c',
+};
+
+const programColorsCss = Object.entries(PROGRAM_COLORS)
+  .flatMap(([editor, color]) =>
+    ['toolbar-header', 'highlight-toolbar-tab-underline', 'text-toolbar-header-on-background'].map(
+      (name) => `--${name}-${editor}: ${color};`,
+    ),
+  )
+  .join(' ');
