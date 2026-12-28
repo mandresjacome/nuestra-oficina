@@ -62,6 +62,11 @@ var OPERATIONS = {
   convertFromBin: function (payload) {
     return converter.convertFromBin(payload.request);
   },
+  // The first half of opening a .doc / .xls / .ppt, on its own, so the frame can
+  // repair the OOXML before the editor's binary is made from it.
+  convertDocument: function (payload) {
+    return converter.convertDocument(payload.data, payload.fileName, payload.fileExt);
+  },
 };
 
 self.onmessage = function (event) {

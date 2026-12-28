@@ -8,6 +8,7 @@ import {
   shouldReloadOnControllerChange,
   wireServiceWorkerUpdates,
 } from './lib/sw-update';
+import { homePath } from './lib/app-home';
 import { getAllQueryString } from 'ranuts/utils';
 import { View } from '@alixex/ranview';
 import { initEmbedApi } from './lib/embed-api';
@@ -16,11 +17,9 @@ import { onCreateNew, onOpenDocument, openDocumentFromUrl, openLocalFile, setUIC
 import { parseReadonly } from '@ranuts/shared/document-utils';
 import { applyDocumentLanguage } from '@ranuts/shared/i18n';
 import { getDocmentObj } from '@ranuts/shared/store';
-import { initAnalytics } from './lib/analytics';
 import { createControlPanel, hideControlPanel, hideLanding, showControlPanel } from './lib/ui';
 import 'ranui/button';
 import 'ranui/card';
-import { initWebMcp } from './lib/web-mcp';
 import { createAgentEntry } from './lib/agent-entry';
 import { createPdfMeasureEntry } from './lib/pdf-measure/entry';
 import { hasUnsavedChanges, installUnsavedChangesGuard } from './lib/unsaved-guard';
@@ -46,9 +45,6 @@ applyDocumentLanguage();
 // Initialize events
 initEvents();
 initEmbedApi();
-// WebMCP (browser-agent tools): no-op unless the browser exposes
-// document/navigator.modelContext and this is a top-level window.
-initWebMcp();
 
 // Warn before an accidental close/reload throws away edits that never reached
 // the user's disk. No-op in embed mode -- the host page owns that UX.
@@ -56,9 +52,6 @@ installUnsavedChangesGuard();
 
 // Local history: keep the recovery points in step with what reaches the disk.
 initDocumentHistory();
-
-// Privacy-friendly analytics (no-op unless VITE_CF_BEACON_TOKEN is set; never in embed mode)
-initAnalytics();
 
 // Set up UI callbacks to avoid circular dependency. The landing hero is toggled
 // inside hideControlPanel/showControlPanel themselves (see lib/ui.ts), so these
@@ -125,14 +118,12 @@ window.addEventListener('message', (event: MessageEvent) => {
     toggleAgentPanelLazy();
 });
 // Deep-link to a blank document: ?new=docx|xlsx|pptx opens the editor straight
-// into a new file (skipping the landing hero). The localized homepages use it —
-// e.g. /zh-CN/ links to `/?locale=zh-CN&new=docx`, so i18n (which reads ?locale)
-// boots the editor UI in Chinese and drops the user directly into editing.
+// into a new file. The start pages (office-home/) link here.
 const newExtRaw = params['new'];
 const newExt = typeof newExtRaw === 'string' ? newExtRaw.replace(/^\./, '').toLowerCase() : '';
 const createNewOnLoad = ['docx', 'xlsx', 'pptx'].includes(newExt) && !documentUrl;
-// `?open=local`: a static landing page (e.g. /zh-CN/) stashed a picked file in
-// IndexedDB via public/open-local.js — take it out and open it on boot.
+// `?open=local`: a start page stashed a picked file in IndexedDB (see
+// lib/pending-open.ts) — take it out and open it on boot.
 const openParam = params['open'];
 const openLocalOnLoad = openParam === 'local' && !documentUrl && !createNewOnLoad;
 // `?saved=<id>`: which of this browser's saved documents to open. Every
@@ -158,7 +149,7 @@ if (documentUrl || isEmbedded || createNewOnLoad || openLocalOnLoad || savedPara
   hideLanding();
 } else {
   // Bare /editor with nothing to open: the landing lives at / now.
-  window.location.replace('/');
+  window.location.replace(homePath());
 }
 
 void (async () => {
@@ -189,7 +180,7 @@ void (async () => {
 
   if (createNewOnLoad && !isEmbedded) {
     await onCreateNew(`.${newExt}`, { docId: savedParam || undefined }).catch((error: unknown) => {
-      // A user or WebMCP tool can replace the startup open before it mounts.
+      // A user can replace the startup open before it mounts.
       // That cancellation belongs to this fire-and-forget startup task.
       if ((error as { name?: string })?.name !== 'AbortError') throw error;
     });
@@ -209,21 +200,20 @@ void (async () => {
       return;
     }
     // Stale deep link (reload, bookmarked URL): nothing pending -- back to the landing.
-    window.location.replace('/');
+    window.location.replace(homePath());
     return;
   }
 
   // `?saved=` on its own and nothing stored under it: the document it names was
   // deleted or has expired, so there is nothing here to show.
-  if (savedParam && !isEmbedded) window.location.replace('/');
+  if (savedParam && !isEmbedded) window.location.replace(homePath());
 })();
 
 // No boot-time recovery offer here on purpose. /editor never opens empty (a
 // bare visit is redirected to the landing above), so anything shown on boot
 // interrupts a document the user is already working in to talk about a
 // different one -- which is what it did, and it was wrong every time. Old work
-// is offered where the user is not mid-task instead: the landing page's
-// "continue last time" line (public/history-recent.js) and /history.
+// is offered where the user is not mid-task instead: the start pages list it.
 
 // Register Service Worker for PWA
 if ('serviceWorker' in navigator) {

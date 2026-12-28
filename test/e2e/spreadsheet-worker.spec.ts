@@ -2,7 +2,7 @@ import { expect, test } from './lib/l0';
 
 test('large spreadsheet conversion leaves the main thread responsive and round trips Unicode', async ({ page }) => {
   test.setTimeout(120_000);
-  await page.goto('/history');
+  await page.goto('/');
   const result = await page.evaluate(async () => {
     const convert = (operation: string, data: string | ArrayBuffer): Promise<ArrayBuffer> =>
       new Promise((resolve, reject) => {

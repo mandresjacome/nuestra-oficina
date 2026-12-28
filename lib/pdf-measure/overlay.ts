@@ -204,7 +204,7 @@ export function createPdfMeasureOverlay(onVisibilityChange?: (open: boolean) => 
       if (opened) close();
       return;
     }
-    // Live-sync changes made programmatically (e.g. via WebMCP manage_pdf_measurements).
+    // Live-sync changes made outside this panel.
     if (sess.measurements.length !== completed.length || sess.scale !== scale) {
       completed = [...sess.measurements];
       scale = sess.scale;

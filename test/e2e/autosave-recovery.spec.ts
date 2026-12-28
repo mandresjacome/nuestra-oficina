@@ -4,12 +4,13 @@ import type { Page } from '@playwright/test';
 import { readHistoryDocs } from './lib/history-db';
 import { buildDocx, ooxmlText, zipEntryText } from './lib/ooxml';
 import { expect, test, L0Collector } from './lib/l0';
+import { openLocalFile } from './lib/open-local';
 
 declare const XLSX: any;
 /**
  * The whole loss-protection path with the real editor and real x2t behind it:
  * edit a document, let the tab go away, and get the work back on the next
- * visit -- through the saved documents list, with the bytes intact.
+ * visit -- through the list on the front page, with the bytes intact.
  *
  * The snapshot is triggered by hiding the page rather than by waiting out the
  * interval. That is not a shortcut around the schedule: visibilitychange is
@@ -43,16 +44,13 @@ test.describe('autosave and recovery (real editor)', () => {
     });
   });
 
-  test('edits survive the tab going away and come back through the saved documents list', async ({ page }) => {
+  test('edits survive the tab going away and come back through the list on the front page', async ({ page }) => {
     const dir = join('test-results', 'autosave-recovery');
     mkdirSync(dir, { recursive: true });
     const path = join(dir, 'Recovery.docx');
     writeFileSync(path, buildDocx('original paragraph'));
 
-    await page.goto('/');
-    const chooserPromise = page.waitForEvent('filechooser');
-    await page.locator('#hero-open').click();
-    (await chooserPromise).setFiles(path);
+    await openLocalFile(page, path);
 
     await waitForEditorReady(page);
     const sdk = page.frameLocator('iframe[name="frameEditor"]').locator('#editor_sdk');
@@ -87,8 +85,8 @@ test.describe('autosave and recovery (real editor)', () => {
     expect(await page.locator('#recovery-bar').count()).toBe(0);
 
     // The work is where the site says it keeps it, and one click away.
-    await page.goto('/history');
-    const row = page.locator('.history-open', { hasText: 'Recovery.docx' });
+    await page.goto('/');
+    const row = page.locator('[data-recent] li a', { hasText: 'Recovery.docx' });
     await expect(row).toBeVisible({ timeout: 30_000 });
     await row.click();
     await waitForEditorReady(page);
@@ -199,11 +197,7 @@ test.describe('saved bytes and copied tab source recovery (real editor)', () => 
     });
     await page.goto('/');
     await page.evaluate((enabled) => localStorage.setItem('document-autosave-enabled', String(enabled)), autosave);
-    const chooser = page.waitForEvent('filechooser');
-    await page.locator('#hero-open').click();
-    await (
-      await chooser
-    ).setFiles({
+    await openLocalFile(page, {
       name: 'SavedSource.docx',
       mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
       buffer: Buffer.from(buildDocx('original local paragraph')),

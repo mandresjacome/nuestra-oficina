@@ -2,6 +2,7 @@ import { mockApi } from './lib/mock-api';
 import { readFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
 import { expect, test } from './lib/l0';
+import { openLocalFile } from './lib/open-local';
 
 const endpoint = 'https://assistant.example.invalid/v1';
 async function open(
@@ -135,12 +136,7 @@ test('formatted Word content retains native headings and lists with safe readbac
   expect(saved).toBeTruthy();
   await undo(page);
   expect(await read()).toEqual(before);
-  await page.goto('/');
-  const chooser = page.waitForEvent('filechooser');
-  await page.locator('#hero-open').click();
-  await (
-    await chooser
-  ).setFiles({
+  await openLocalFile(page, {
     name: 'budget.docx',
     mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     buffer: await readFile(saved!),

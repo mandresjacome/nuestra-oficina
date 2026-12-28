@@ -85,7 +85,7 @@ test.describe('neutral editor presentation and legal notices', () => {
 
     expect(notice.height).toBeGreaterThan(0);
     expect(notice.text).toContain('not an official ONLYOFFICE product');
-    expect(notice.href).toBe('https://github.com/ranuts/document');
+    expect(notice.href).toBe('https://github.com/mandresjacome/nuestra-oficina');
 
     for (const [url, text] of [
       ['/LICENSE', 'GNU AFFERO GENERAL PUBLIC LICENSE'],
@@ -99,23 +99,14 @@ test.describe('neutral editor presentation and legal notices', () => {
 });
 
 test.describe('trademark notice (AGPL-3.0 Section 7(e))', () => {
-  const PAGES = [
-    ['/', 'ONLYOFFICE is a trademark of Ascensio System SIA'],
-    ['/zh-CN/', 'ONLYOFFICE 是 Ascensio System SIA 的商标'],
-    ['/help', 'ONLYOFFICE is a trademark of Ascensio System SIA'],
-  ] as const;
-
-  for (const [route, expected] of PAGES) {
-    test(`${route} states whose mark ONLYOFFICE is`, async ({ page }) => {
-      await page.goto(route);
-      await expect(page.locator('.tm').first()).toContainText(expected);
-      await expect(page.locator('.logo, .eco, .ghmark')).toHaveCount(0);
-      await expect(page.locator('link[rel="icon"][type="image/svg+xml"]')).toHaveAttribute(
-        'href',
-        /\/icons\/document-(?:light|dark)\.svg$/,
-      );
-    });
-  }
+  test('the front page states whose editors these are', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('[data-license-open]').click();
+    const licence = page.getByRole('dialog');
+    await expect(licence).toContainText('los editores de ONLYOFFICE, © Ascensio System SIA');
+    await expect(licence).toContainText('no es un producto oficial de ONLYOFFICE');
+    await expect(licence).toContainText('sin garantía');
+  });
 });
 
 test('PWA icons are served and decode at their declared dimensions', async ({ page }) => {

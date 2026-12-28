@@ -13,7 +13,7 @@ const PWA_INSTALL = { owner: '@khmyznikov/pwa-install', probe: 'pwa-bottom-sheet
 // nothing in this app sniffs charsets statistically.
 const JSCHARDET = { owner: 'jschardet', probe: 'windows-1255' };
 // An error the save pipeline (lib/onlyoffice/save-stream.ts) raises: the
-// history page lists and reopens records, it never saves through the editor.
+// front page lists and reopens records, it never saves through the editor.
 const EDITOR_STACK = { owner: 'editor save pipeline', probe: 'Save conversion failed' };
 // ranuts' full MIME table. ranui stopped holding it in 0.5.2, and the app looks
 // MIME types up in its own document table (getDocumentExtension).
@@ -53,16 +53,14 @@ test('the editor startup scripts leave optional modules and other locales out', 
   await expectAbsent(page, [AGENT_TOOLS, PWA_INSTALL, JSCHARDET, MIME_TABLE, RANUI_SELECT, ...OTHER_LOCALES]);
 });
 
-test('the history page startup scripts leave the editor stack, jschardet and other locales out', async ({ page }) => {
-  await page.goto('/history');
+test('the front page startup scripts leave the editor stack, jschardet and other locales out', async ({ page }) => {
+  await page.goto('/');
   await expectAbsent(page, [EDITOR_STACK, JSCHARDET, MIME_TABLE, ...OTHER_LOCALES]);
 });
 
 test('a page opened in another language renders that language without reloading', async ({ page }) => {
-  await page.goto('/history?locale=de');
+  await page.goto('/editor?new=docx&locale=de');
   await expect(page.locator('html')).toHaveAttribute('lang', 'de');
-  // Rendered once, at startup: a table that arrived late would leave it English.
-  await expect(page.locator('h1.history-title')).toHaveText('Gespeicherte Dokumente');
 });
 
 test('the PWA install element is still defined and mounted after startup', async ({ page }) => {

@@ -1,6 +1,7 @@
 import { mockApi } from './lib/mock-api';
 import { taskProtocol } from './lib/task-protocol';
 import { expect, test } from './lib/l0';
+import { openLocalFile } from './lib/open-local';
 import { buildOdf, ODF_FIXTURES } from './lib/odf';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -112,12 +113,7 @@ for (const fixture of fixtures) {
         },
       });
     });
-    await page.goto('/');
-    const chooser = page.waitForEvent('filechooser');
-    await page.locator('#hero-open').click();
-    await (
-      await chooser
-    ).setFiles({ name: `assistant.${fixture.ext}`, mimeType: fixture.mime, buffer: fixture.buffer! });
+    await openLocalFile(page, { name: `assistant.${fixture.ext}`, mimeType: fixture.mime, buffer: fixture.buffer! });
     await page.waitForURL(/\/editor/);
     await page.waitForFunction(() => Boolean(window.__ooFrames.readyEditor()));
     await page.waitForFunction(() => typeof window.__toggleAgentPanel === 'function');

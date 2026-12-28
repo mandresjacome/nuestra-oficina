@@ -1,6 +1,13 @@
 NOTICE
 ======
 
+Nuestra Oficina (https://github.com/mandresjacome/nuestra-oficina) is a modified
+version of ranuts/document (https://github.com/ranuts/document), changed since
+December 2026: its own start pages, three installable programs, repairs applied
+when opening and saving files, and no analytics. It is distributed under the
+same license. "This project" and "the site" below refer to ranuts/document,
+whose notice is kept as received.
+
 This product is a derivative work of ONLYOFFICE.
 
 The site (https://edit.chaxus.com/, https://github.com/ranuts/document) is
@@ -113,7 +120,8 @@ The changes made to it are:
     report load failures to the host page. Also made to run in a worker as
     well as in the editor frame (it branches on `typeof document` in three
     places), so conversion happens in a realm whose memory can be handed
-    back. See docs/changelogs/2026-08-20-issue-144-memory-and-delivery.md and
+    back. See
+    https://github.com/ranuts/document/blob/main/docs/changelogs/2026-08-20-issue-144-memory-and-delivery.md and
     docs/explorations/2026-09-12-x2t-in-a-worker.md. Modified 2026-09-26 to
     send exported file bytes only to the immediate parent; outer ancestors
     no longer receive an unsolicited copy.
@@ -144,7 +152,7 @@ The changes made to it are:
     Changed 2026-09-26.
   * public/fonts/ -- the font catalog's proprietary font files were replaced
     with redistributable open-source families (see docs/font-licenses.md and
-    docs/changelogs/2026-08-22-font-licensing.md).
+    https://github.com/ranuts/document/blob/main/docs/changelogs/2026-08-22-font-licensing.md).
   * public/sdkjs/common/AllFonts.js -- the catalog registry that goes with
     those files. Rows for the replaced families now point at the open-source
     face standing in for each, so a document asking for a proprietary name

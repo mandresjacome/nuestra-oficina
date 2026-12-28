@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 /** Final HTML bytes define the allowed bootstrap; never permit arbitrary inline scripts. */
 export function secureEditorHtml(html) {
@@ -11,11 +12,10 @@ export function secureEditorHtml(html) {
     .map((match) => `'sha256-${createHash('sha256').update(match[2]).digest('base64')}'`);
   const policy = [
     "default-src 'self'",
-    // Cloudflare Pages injects its analytics beacon into this HTML at the edge, and GA4 loads gtag.js.
-    `script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com https://www.googletagmanager.com ${[...new Set(hashes)].join(' ')}`,
+    `script-src 'self' 'wasm-unsafe-eval' ${[...new Set(hashes)].join(' ')}`,
     "script-src-attr 'none'",
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob: https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com",
+    "img-src 'self' data: blob:",
     "font-src 'self' data:",
     "worker-src 'self' blob:",
     "frame-src 'self' blob:",
@@ -36,4 +36,5 @@ export async function stampEditorCsp(directory) {
   const path = join(directory, 'editor.html');
   await writeFile(path, secureEditorHtml(await readFile(path, 'utf8')));
 }
-if (process.argv[1]?.endsWith('/editor-csp.mjs')) await stampEditorCsp(process.argv[2] ?? 'dist');
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url))
+  await stampEditorCsp(process.argv[2] ?? 'dist');

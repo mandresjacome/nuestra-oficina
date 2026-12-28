@@ -4,7 +4,7 @@ for (const system of ['light', 'dark'] as const) {
   for (const choice of ['system', 'light', 'dark'] as const) {
     test(`${system} system with ${choice} choice keeps theme metadata and icons consistent`, async ({ page }) => {
       await page.addInitScript((theme) => localStorage.setItem('ran-theme', theme), choice);
-      await page.goto('/');
+      await page.goto('/embed-demo.html');
       // Firefox's emulation can reset on the first navigation. Apply it to
       // this document, then assert the real media-query/theme change.
       await page.emulateMedia({ colorScheme: system });
@@ -30,7 +30,7 @@ for (const system of ['light', 'dark'] as const) {
 
 test('manual switches and subsequent system changes update presentation together', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
-  await page.goto('/zh-CN/');
+  await page.goto('/embed-demo.html');
   const control = page.locator('r-theme-switch');
   // ranui uses a closed shadow root; exercise the control's public value API.
   await control.evaluate((element) => {

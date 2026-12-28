@@ -1,5 +1,6 @@
 import { mockApi } from './lib/mock-api';
 import { expect, test } from './lib/l0';
+import { openLocalFile } from './lib/open-local';
 import { buildDocx, toBase64 } from './lib/ooxml';
 
 test.describe('first microphone permission', () => {
@@ -142,10 +143,7 @@ for (const ext of ['docx', 'xlsx', 'pptx', 'pdf'] as const) {
       await route.fulfill({ json: { done: true, message: { role: 'assistant', content } } });
     });
     if (pdf) {
-      await page.goto('/');
-      const chooser = page.waitForEvent('filechooser');
-      await page.locator('#hero-open').click();
-      await (await chooser).setFiles({ name: 'dictation.pdf', mimeType: 'application/pdf', buffer: Buffer.from(pdf) });
+      await openLocalFile(page, { name: 'dictation.pdf', mimeType: 'application/pdf', buffer: Buffer.from(pdf) });
     } else await page.goto(`/editor?new=${ext}&locale=en`);
     await page.waitForFunction(() => Boolean(window.__ooFrames.readyEditor()));
     await page.waitForFunction(() => typeof window.__toggleAgentPanel === 'function');

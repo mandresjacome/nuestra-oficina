@@ -21,7 +21,7 @@ body {
 
 /* Preflight set a sans stack and a line-height on `html`, and nothing else does
    it for this page: `ran-tokens.css` only DECLARES --ran-font-family, and the
-   rule that applies it lives in public/home.css, which /editor never loads.
+   rule that applies it lived in a page style that /editor never loads.
    Without this the whole editor page falls back to the UA default -- Times --
    which the `font: inherit` below then propagates into the agent panel's
    composer and native controls, while the ranui components beside them keep

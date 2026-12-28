@@ -3,7 +3,6 @@ import { resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { injectLocalChromeCss } from '../../lib/onlyoffice/guards/chrome';
 import { installAboutSourceNotice } from '../../lib/onlyoffice/guards/about-source';
-import { generate } from '../../bin/build-pages.mjs';
 
 /** Legal attribution stays available independently of product branding. */
 const ROOT = resolve(__dirname, '../..');
@@ -14,17 +13,6 @@ const SECTION_7 =
   'Pursuant to Section 7(b) of the License you must retain the original Product\n' +
   '    logo when distributing the program. Pursuant to Section 7(e) we decline to\n' +
   '    grant you any rights under trademark law for use of our trademarks.';
-
-const READMES = [
-  'readme.md',
-  'readme.zh.md',
-  'readme.ja.md',
-  'readme.ko.md',
-  'readme.de.md',
-  'readme.es.md',
-  'readme.pt.md',
-  'readme.fa.md',
-];
 
 describe('neutral editor with legal attribution', () => {
   it('keeps a neutral title after the editor updates its document caption', async () => {
@@ -76,7 +64,7 @@ describe('neutral editor with legal attribution', () => {
     expect(notice.textContent).toContain('not an official ONLYOFFICE product');
     expect(notice.textContent).toContain('Copyright');
     expect(notice.textContent).toContain('WITHOUT ANY WARRANTY');
-    expect(notice.querySelector('a[href="https://github.com/ranuts/document"]')).not.toBeNull();
+    expect(notice.querySelector('a[href="https://github.com/mandresjacome/nuestra-oficina"]')).not.toBeNull();
     expect(notice.querySelector('a[href="/LICENSE"]')).not.toBeNull();
     expect(notice.querySelector('a[href="/NOTICE"]')).not.toBeNull();
   });
@@ -123,34 +111,10 @@ describe('trademark notice (AGPL-3.0 Section 7(e))', () => {
     }
   });
 
-  it.each(READMES)('%s points at it and carries the disclaimer', (file) => {
-    const markdown = read(file);
+  it('the README points at it and carries the disclaimer', () => {
+    const markdown = read('README.md');
     expect(markdown).toContain('(NOTICE)');
     expect(markdown).toContain('Ascensio System SIA');
-    expect(markdown).toContain('ONLYOFFICE');
-  });
-});
-
-describe('trademark notice on the site itself', () => {
-  const outputs = generate({ outDir: null }) as Array<{ route: string; kind: string; html: string }>;
-
-  it("is on every generated page, in that page's language", () => {
-    expect(outputs.length).toBeGreaterThan(50);
-    for (const page of outputs) {
-      expect(page.html, `${page.route} has no trademark notice`).toContain('class="tm"');
-      expect(page.html, `${page.route} does not name the trademark owner`).toContain('Ascensio System SIA');
-    }
-  });
-
-  it('says it in Chinese on the Chinese pages, not in English', () => {
-    const zh = outputs.find((o) => o.route === '/zh-CN/')!;
-    expect(zh.html).toContain('ONLYOFFICE 是 Ascensio System SIA 的商标');
-    const en = outputs.find((o) => o.route === '/')!;
-    expect(en.html).toContain('ONLYOFFICE is a trademark of Ascensio System SIA');
-  });
-
-  it('is styled, or it is a paragraph of legalese in body copy', () => {
-    expect(read('public/landing.css')).toContain('.page-foot .tm');
-    expect(read('public/home.css')).toContain('#landing-hero .foot .tm');
+    expect(markdown).toContain('No es un producto oficial de ONLYOFFICE');
   });
 });

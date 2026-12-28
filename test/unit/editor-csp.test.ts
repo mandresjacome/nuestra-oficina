@@ -37,7 +37,7 @@ it('allows embedded-image byte reads without allowing data scripts or workers', 
   expect(directives.get('worker-src')).not.toContain('data:');
 });
 
-it('permits Cloudflare and GA4 analytics scripts without permitting arbitrary external scripts', () => {
+it('permits no external script or image host, analytics included', () => {
   const html = secureEditorHtml('<html><head></head></html>');
   const policy = html.match(/content="([^"]+)"/)![1];
   const directives = new Map(
@@ -46,12 +46,8 @@ it('permits Cloudflare and GA4 analytics scripts without permitting arbitrary ex
       return [name, sources];
     }),
   );
-  expect(directives.get('script-src')).toEqual([
-    "'self'",
-    "'wasm-unsafe-eval'",
-    'https://static.cloudflareinsights.com',
-    'https://www.googletagmanager.com',
-  ]);
+  expect(directives.get('script-src')).toEqual(["'self'", "'wasm-unsafe-eval'"]);
+  expect(directives.get('img-src')).toEqual(["'self'", 'data:', 'blob:']);
   expect(directives.get('connect-src')).toContain("'self'");
   expect(directives.get('connect-src')).toContain('https:');
   expect(directives.get('script-src-attr')).toEqual(["'none'"]);

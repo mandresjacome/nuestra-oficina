@@ -14,9 +14,8 @@
 
     <!-- The editor route: /editor?new=docx|xlsx|pptx creates, /editor?file=<url> or
          ?src=<url> opens, /editor?embed=1 is the iframe integration surface, and
-         /editor?open=local takes a file the landing page stashed in IndexedDB.
-         The homepage / is a static landing page (index.html) that never loads the
-         editor stack; it redirects legacy deep links (/?src=, /?embed=1, ...) here.
+         /editor?open=local takes a file the start page stashed in IndexedDB.
+         office-home/build.mjs copies it into the folder of each program.
          Not a page for search engines. -->
     <title>Document Editor</title>
     <meta name="robots" content="noindex" />
@@ -33,60 +32,11 @@
       } catch (e) {}
     </script>
     <!-- ranui design-token layer (vendored from ranui/dist/ranui.css, re-synced by bin/build.sh).
-         Loaded before home.css so the landing hero's --ran-* tokens resolve on first paint. -->
+         Loaded first so the --ran-* tokens resolve on first paint. -->
     <script src="/theme-presentation.js"></script>
     <link rel="stylesheet" href="/ran-fonts/fonts.css" />
     <link rel="stylesheet" href="/ran-tokens.css" />
     <link rel="stylesheet" href="/app-tokens.css" />
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Online Document Editor" />
-    <meta property="og:locale" content="en_US" />
-    <meta property="og:title" content="Online Document Editor" />
-    <meta
-      property="og:description"
-      content="Edit Word, Excel and PowerPoint locally; annotate PDFs. No signup or Office installation. Optional AI (Experimental Beta), WebMCP and PWA support."
-    />
-    <meta property="og:url" content="https://edit.chaxus.com/" />
-    <meta property="og:image" content="https://edit.chaxus.com/social/document-editor-v1.png" />
-    <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta
-      property="og:image:alt"
-      content="Online Document Editor: Word, Excel, PowerPoint and PDF; local editing, open source and no signup."
-    />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Online Document Editor" />
-    <meta
-      name="twitter:description"
-      content="Edit Word, Excel and PowerPoint locally; annotate PDFs. No signup or Office installation. Optional AI (Experimental Beta), WebMCP and PWA support."
-    />
-    <meta name="twitter:image" content="https://edit.chaxus.com/social/document-editor-v1.png" />
-    <meta
-      name="twitter:image:alt"
-      content="Online Document Editor: Word, Excel, PowerPoint and PDF; local editing, open source and no signup."
-    />
-    <script>
-      if (
-        !navigator.webdriver &&
-        location.protocol !== 'file:' &&
-        !/^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[?::1\]?)$/i.test(location.hostname) &&
-        !/\.local$/i.test(location.hostname) &&
-        !(navigator.globalPrivacyControl || navigator.doNotTrack === '1' || window.doNotTrack === '1')
-      ) {
-        window.dataLayer = window.dataLayer || [];
-        function gtag() {
-          dataLayer.push(arguments);
-        }
-        window.gtag = gtag;
-        gtag('js', new Date());
-        gtag('config', 'G-0MPS5WH1C0');
-        var s = document.createElement('script');
-        s.async = true;
-        s.src = 'https://www.googletagmanager.com/gtag/js?id=G-0MPS5WH1C0';
-        document.head.appendChild(s);
-      }
-    </script>
   </head>
 
   <body>

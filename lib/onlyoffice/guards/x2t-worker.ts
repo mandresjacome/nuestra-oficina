@@ -39,6 +39,7 @@
  *    same URLs off the same HTTP and Service Worker cache.
  */
 
+import { LEGACY_FORMATS, type OfficeMemory, prepareOpened, repairConverted, repairSaved } from '../../office-repair';
 import { waitForFontSystem, type FontSystemWindow } from '../font-system';
 
 /**
@@ -59,7 +60,7 @@ const FONT_STYLE_SUFFIX: Record<string, string> = {
   indexI: '_Italic',
 };
 
-/** NeedStyles face bits (same as AscFonts / font-loading guard 15c). */
+/** NeedStyles face bits (same as AscFonts). */
 const FONT_FACE_NEED_BIT: Record<string, number> = {
   indexR: 1,
   indexI: 2,
@@ -202,8 +203,8 @@ export function fontSources(win: FrameScope): FontSource[] {
     if (!info || !needStyles) continue;
     for (const field of Object.keys(FONT_STYLE_SUFFIX)) {
       const bit = FONT_FACE_NEED_BIT[field] ?? 0;
-      // Guard 15c clamps NeedStyles to used faces on open; without this bit
-      // check, conversion still pulled every indexR/I/B/BI file for the family.
+      // NeedStyles is normally 15 (every face); honour a narrower request
+      // when the vendor makes one rather than pulling all four files anyway.
       if (!(needStyles & bit)) continue;
       const index = info[field];
       if (typeof index !== 'number' || index === -1) continue;
@@ -327,6 +328,40 @@ function mintMediaUrls(media: unknown): Record<string, string> {
   return out;
 }
 
+const formatOf = (fileExt: unknown): string =>
+  String(fileExt ?? '')
+    .replace(/^.*\./, '')
+    .toLowerCase();
+
+/**
+ * Opening in two steps for the formats x2t converts twice anyway. The OOXML in
+ * between is the only place where what the first conversion got wrong can be put
+ * right before the user sees it (lib/office-repair).
+ */
+async function openForEditing(
+  channel: WorkerChannel,
+  bytes: Uint8Array,
+  fileName: string | undefined,
+  fileExt: string | undefined,
+  fonts: FontSource[],
+): Promise<{ bytes: Uint8Array; fileExt: string | undefined; memory: OfficeMemory }> {
+  const from = formatOf(fileExt);
+  const target = LEGACY_FORMATS[from];
+  let current = bytes;
+  let currentExt = fileExt;
+  if (target) {
+    const converted = (await channel.send('convertDocument', { data: bytes, fileName, fileExt }, fonts)) as {
+      binary?: Uint8Array;
+    } | null;
+    if (converted?.binary) {
+      current = await repairConverted(converted.binary, from, bytes);
+      currentExt = `.${target}`;
+    }
+  }
+  const prepared = await prepareOpened(current, formatOf(currentExt));
+  return { bytes: prepared.bytes, fileExt: currentExt, memory: prepared.memory };
+}
+
 export function installX2tWorkerProxy(win: Window): boolean {
   const frame = win as FrameScope;
   if (frame.__ooX2tWorkerGuard) return true;
@@ -349,17 +384,23 @@ export function installX2tWorkerProxy(win: Window): boolean {
   }
 
   const channel = new WorkerChannel(frame);
+  // One document per frame: what it had that the editor will not write back.
+  let memory: OfficeMemory = {};
 
   converter.convertToBin = async (data: unknown, fileName?: string, fileExt?: string) => {
     if (data == null) throw new Error('Document conversion failed: nothing to convert');
     // Whatever could not be resolved here crosses as it came: the worker runs
     // the same handleFileData, so a form this does not know is still the
     // vendor's to interpret rather than ours to reject.
-    const payload = (await toBytes(data)) ?? data;
+    const bytes = await toBytes(data);
+    const fonts = await fontSourcesWhenReady(frame);
+    memory = {};
+    const opened = bytes && (await openForEditing(channel, bytes, fileName, fileExt, fonts));
+    if (opened) memory = opened.memory;
     const result = (await channel.send(
       'convertToBin',
-      { data: payload, fileName, fileExt },
-      await fontSourcesWhenReady(frame),
+      { data: opened?.bytes ?? data, fileName, fileExt: opened?.fileExt ?? fileExt },
+      fonts,
     )) as Record<string, unknown>;
     return { ...result, media: mintMediaUrls(result.media) };
   };
@@ -373,6 +414,12 @@ export function installX2tWorkerProxy(win: Window): boolean {
       { request: { ...request, binary: binary ?? request.binary, pdfChanges, medias } },
       await fontSourcesWhenReady(frame),
     )) as Record<string, unknown>;
+    const saved = result.binary;
+    if (ArrayBuffer.isView(saved)) {
+      const repaired = await repairSaved(saved as Uint8Array, formatOf(result.fileExt), memory);
+      result.binary = repaired;
+      result.size = repaired.length;
+    }
     return { ...result, media: mintMediaUrls(result.media) };
   };
 

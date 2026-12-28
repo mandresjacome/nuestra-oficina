@@ -98,9 +98,8 @@ export function prepareEditorIframe(): boolean {
         x2tWorkerProxied &&
         wasmBinaryHandled &&
         assistantFocusGuarded &&
-        // Font acceleration also attaches the NeedStyles clamp once
-        // DrawingDocument exists; stopping the poll before that leaves open
-        // on the unclamped path (NeedStyles 15 forever).
+        // Font acceleration needs the loader, which lands late in the boot;
+        // stopping the poll before that leaves the serial vendor path in place.
         fontLoadAccelerated
       ) {
         fullyApplied = true;

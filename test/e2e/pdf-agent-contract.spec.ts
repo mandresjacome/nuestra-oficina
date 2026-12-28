@@ -2,6 +2,7 @@ import { mockApi } from './lib/mock-api';
 import { taskProtocol } from './lib/task-protocol';
 import { buildDocx, toBase64 } from './lib/ooxml';
 import { expect, test } from './lib/l0';
+import { openLocalFile } from './lib/open-local';
 
 test('native PDF preflight rejects body edits, preserves ordinary chat and permits only reviewed notes', async ({
   page,
@@ -107,10 +108,7 @@ test('native PDF preflight rejects body edits, preserves ordinary chat and permi
       },
     });
   });
-  await page.goto('/');
-  const chooser = page.waitForEvent('filechooser');
-  await page.locator('#hero-open').click();
-  await (await chooser).setFiles({ name: 'review.pdf', mimeType: 'application/pdf', buffer: Buffer.from(bytes) });
+  await openLocalFile(page, { name: 'review.pdf', mimeType: 'application/pdf', buffer: Buffer.from(bytes) });
   await page.waitForURL(/\/editor/);
   await page.waitForFunction(
     () => !!(window.__ooFrames.readyEditor() as any)?.Asc.editor?.DocumentRenderer?.file?.pages?.[0]?.text,
@@ -365,10 +363,7 @@ test('PDF assistant reads scoped content and reviews a page note before a revers
       },
     });
   });
-  await page.goto('/');
-  const chooser = page.waitForEvent('filechooser');
-  await page.locator('#hero-open').click();
-  await (await chooser).setFiles({ name: 'review.pdf', mimeType: 'application/pdf', buffer: Buffer.from(bytes) });
+  await openLocalFile(page, { name: 'review.pdf', mimeType: 'application/pdf', buffer: Buffer.from(bytes) });
   await page.waitForURL(/\/editor/);
   await page.waitForFunction(
     () => !!(window.__ooFrames.readyEditor() as any)?.Asc.editor?.DocumentRenderer?.file?.pages?.[0]?.text,

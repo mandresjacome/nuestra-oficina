@@ -2,6 +2,7 @@ import { mockApi } from './lib/mock-api';
 import { taskProtocol } from './lib/task-protocol';
 import type { Page } from '@playwright/test';
 import { expect, test } from './lib/l0';
+import { openLocalFile } from './lib/open-local';
 
 declare global {
   interface Window {
@@ -143,11 +144,7 @@ test.describe('agent document writes (real editor)', () => {
     });
 
   test('reviews and writes a CSV cell without treating it as Word or changing neighboring data', async ({ page }) => {
-    await page.goto('/');
-    const chooserPromise = page.waitForEvent('filechooser');
-    await page.locator('#hero-open').click();
-    const chooser = await chooserPromise;
-    await chooser.setFiles({
+    await openLocalFile(page, {
       name: 'agent-context.csv',
       mimeType: 'text/csv',
       buffer: Buffer.from('name,score\nAlice,90\nBob,85'),

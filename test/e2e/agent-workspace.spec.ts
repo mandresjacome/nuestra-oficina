@@ -1,5 +1,6 @@
 import { mockApi } from './lib/mock-api';
 import { expect, test } from './lib/l0';
+import { openLocalFile } from './lib/open-local';
 import type { Page } from '@playwright/test';
 
 async function open(page: Page, ext = 'docx', kind = 'loopback') {
@@ -243,12 +244,9 @@ test('PDF entry offers current-page summaries without claiming body editing', as
       }),
     );
   });
-  await page.goto('/');
-  const chooser = page.waitForEvent('filechooser');
-  await page.locator('#hero-open').click();
   const pdf =
     '%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 200]>>endobj\nxref\n0 4\n0000000000 65535 f \n0000000009 00000 n \n0000000052 00000 n \n0000000101 00000 n \ntrailer<</Size 4/Root 1 0 R>>\nstartxref\n160\n%%EOF';
-  await (await chooser).setFiles({ name: 'entry.pdf', mimeType: 'application/pdf', buffer: Buffer.from(pdf) });
+  await openLocalFile(page, { name: 'entry.pdf', mimeType: 'application/pdf', buffer: Buffer.from(pdf) });
   await page.waitForFunction(() => Boolean(window.__ooFrames.readyEditor()));
   await page.frameLocator('iframe[name="frameEditor"]').locator('.agent-sidebar-entry').click();
   await expect(page.locator('.agent-runtime-panel')).toHaveAttribute('data-view', 'chat');

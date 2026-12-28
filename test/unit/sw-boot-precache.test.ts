@@ -123,12 +123,12 @@ it('installs native export runtime before the editor is used offline', async () 
   expect(core.has('/libs/sheetjs/xlsx.full.min.js')).toBe(true);
 });
 
-it('precaches local file-open controls from the offline homepage', async () => {
+it('precaches the scripts of the offline front page', async () => {
   const stored = new Set<string>();
   const cache = {
     match: async () => ({
       text: async () =>
-        '<script src="/open-local.js"></script><script src="/landing-prefetch.js"></script><link href="/home.css"><script src="/private/unsupported.js"></script>',
+        '<script src="/sw-register.js"></script><script src="/landing-prefetch.js"></script><link href="/landing.css"><script src="/private/unsupported.js"></script>',
     }),
     addAll: async (urls: string[]) => {
       for (const url of urls) stored.add(url);
@@ -142,9 +142,9 @@ it('precaches local file-open controls from the offline homepage', async () => {
     self: { location: { origin: 'https://editor.example' }, addEventListener: () => {} },
     cache,
   });
-  expect(stored.has('https://editor.example/open-local.js')).toBe(true);
+  expect(stored.has('https://editor.example/sw-register.js')).toBe(true);
   expect(stored.has('https://editor.example/landing-prefetch.js')).toBe(true);
-  expect(stored.has('https://editor.example/home.css')).toBe(true);
+  expect(stored.has('https://editor.example/landing.css')).toBe(true);
   expect(stored.has('https://editor.example/private/unsupported.js')).toBe(false);
 });
 

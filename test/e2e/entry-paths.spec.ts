@@ -3,13 +3,14 @@ import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { buildDocx, ooxmlText, zipEntryText } from './lib/ooxml';
 import { expect, test } from './lib/l0';
+import { stashLocalFile } from './lib/open-local';
 import { settleEditor } from './lib/visual';
 
 /**
  * The remaining ways a document reaches the editor (matrix section C):
  *   - main site `?file=<url>` (also `?src=`), i.e. links from other pages;
  *   - embed API `document:open-url`;
- *   - static landing pages' `?open=local` hand-off through IndexedDB.
+ *   - a start page's `?open=local` hand-off through IndexedDB.
  * The document is served by a throwaway HTTP server on another origin so the
  * fetch is a real cross-origin request (the service worker ignores it, and
  * page.route is not involved -- see the corpus harness lesson).
@@ -125,23 +126,12 @@ test.describe('entry paths (real editor)', () => {
     expect(seen.filter(Boolean), 'the panel was painted while the document was loading').toEqual([]);
   });
 
-  test('?open=local consumes the file a static landing page stashed in IndexedDB', async ({ page }) => {
-    // Stashed by the landing page's own writer (public/open-local.js), not by
-    // a copy of it: the record shape is a contract between that file and
-    // lib/pending-open.ts, and a third hand-written copy here would drift and
-    // still pass. test/unit/pending-open-handoff.test.ts pins the two halves.
-    await page.goto('/zh-CN/');
-    await page.evaluate(async (b64) => {
-      const bin = atob(b64);
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      const file = new File([bytes], '落地页交接.docx', {
-        type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-      });
-      await (window as unknown as { __openLocal: { stashFile: (f: File) => Promise<void> } }).__openLocal.stashFile(
-        file,
-      );
-    }, Buffer.from(DOC).toString('base64'));
+  test('?open=local consumes the file a start page stashed in IndexedDB', async ({ page }) => {
+    await stashLocalFile(page, {
+      name: '落地页交接.docx',
+      mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      buffer: Buffer.from(DOC),
+    });
     await page.goto('/?locale=zh-CN&open=local');
     await settleEditor(page);
     const sdk = page.frameLocator('iframe[name="frameEditor"]').locator('#editor_sdk');

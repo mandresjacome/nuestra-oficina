@@ -73,7 +73,7 @@ const EDITOR_BOOTSTRAP_HTML = [
 // its content changed.) Network-first with `cache: 'no-cache'` is what the HTML branch already
 // does, for exactly the same reason.
 const DEPLOY_COUPLED =
-  /^\/(?:home|landing|app-tokens)\.css$|^\/(?:lang-switch|sw-register|open-local|landing-prefetch|history-recent|theme-presentation)\.js$|^\/ranui\/|^\/libs\/sheetjs\/convert\.worker\.js$/;
+  /^\/(?:landing|app-tokens)\.css$|^\/(?:sw-register|landing-prefetch|theme-presentation)\.js$|^\/ranui\/|^\/libs\/sheetjs\/convert\.worker\.js$/;
 
 // The OnlyOffice 9 tree is ~2600 files, but most of that is per-locale help
 // and on-demand font duplication a single session in one language never
@@ -90,7 +90,8 @@ const isVendorAsset = (request) => VENDOR_ASSET.test(new URL(request.url).pathna
 // The editor route (`/editor`, `/editor.html`, either with a query string).
 // Everything else this scope serves is a landing or content page, which holds
 // no session an activation could spoil.
-const EDITOR_ROUTE = /^\/editor(?:\.html)?\/?$/;
+// Each installed program carries its own copy under its folder (office-home/).
+const EDITOR_ROUTE = /^(\/(?:(?:documentos|hojas|presentaciones)\/)?)editor(?:\.html)?\/?$/;
 const isEditorWindow = (url) => {
   try {
     return EDITOR_ROUTE.test(new URL(url).pathname);
@@ -107,8 +108,7 @@ const isEditorWindow = (url) => {
  * name is not enough, in both directions:
  *
  * - A visitor who only ever saw the landing page still has a runtime cache
- *   (the fingerprinted token CSS, the Geist face list, open-local.js,
- *   landing-prefetch.js all take the stale-while-revalidate path), and
+ *   (the fingerprinted token CSS, the Geist face list all take the stale-while-revalidate path), and
  *   `pruneAppAssets` empties such a cache without removing it. By name alone
  *   that empty shell reads as "there are vendor assets to lose" for the rest
  *   of the site's life.
@@ -557,8 +557,8 @@ self.addEventListener('fetch', (event) => {
 
   // Match Pages' canonical route offline too. Otherwise the cached root shell
   // would resolve its relative assets under /editor/ and render a blank page.
-  if (event.request.mode === 'navigate' && url.pathname === '/editor/') {
-    url.pathname = '/editor';
+  if (event.request.mode === 'navigate' && url.pathname.endsWith('/') && EDITOR_ROUTE.test(url.pathname)) {
+    url.pathname = url.pathname.slice(0, -1);
     event.respondWith(Response.redirect(url.href, 308));
     return;
   }
@@ -570,7 +570,7 @@ self.addEventListener('fetch', (event) => {
   // 4. Skip font files — let the browser cache them natively to avoid SW
   // interception latency triggering Chrome's font-loading intervention, which
   // causes a crash in OnlyOffice v7.5's fallback font code path.
-  if (/\.(ttf|woff2?|otf|eot)(\?.*)?$/.test(url.pathname) && !url.pathname.startsWith('/ran-fonts/')) return;
+  if (/\.(ttf|woff2?|otf|eot)(\?.*)?$/.test(url.pathname) && !/^\/(?:ran-fonts|assets)\//.test(url.pathname)) return;
 
   // 4a. Skip the spellchecker engine: it is importScripts'd from inside a
   // dedicated worker during the editor's first boot, and routing that request
@@ -650,7 +650,7 @@ self.addEventListener('fetch', (event) => {
     // Local document ids live in the URL; the HTML shell is identical for them.
     // Limit the fallback to editor navigations and this build's core cache.
     if (event.request.mode === 'navigate' && EDITOR_ROUTE.test(url.pathname)) {
-      return core.match(new URL('/editor.html', self.location.origin).href);
+      return core.match(new URL(url.pathname.replace(EDITOR_ROUTE, '$1editor.html'), self.location.origin).href);
     }
     return undefined;
   };

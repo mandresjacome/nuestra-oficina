@@ -187,8 +187,8 @@ test('a failed autosave quota retry preserves the previous recovery document', a
     .toBe(2);
 
   expect(await readHistoryDocs(page)).toMatchObject([{ id: 'only-recovery', title: 'Recovery.docx' }]);
-  await page.goto('/history?locale=en');
-  await expect(page.locator('.history-row-title')).toHaveText(['Recovery.docx']);
+  await page.goto('/');
+  await expect(page.locator('[data-recent] li b')).toHaveText(['Recovery.docx']);
   const stored = await page.evaluate(
     () =>
       new Promise<number[]>((resolve, reject) => {

@@ -1,5 +1,5 @@
 /**
- * 15. Font-load acceleration + face narrowing.
+ * 15. Font-load acceleration.
  *
  * The SDK's CFontLoader works through fonts_loading strictly one family at a
  * time (LoadFontAsync for the faces of fonts_loading[0], poll every 50ms until
@@ -12,13 +12,12 @@
  *    path (LoadDocumentFonts2) already fetches any of them on first actual use.
  * 15b. After the vendor enqueues the document's fonts, kick off LoadFontAsync
  *    for every still-unloaded face of every queued family at once.
- * 15c. Clamp NeedStyles after CheckFontNeeds from Document_CreateFontMap
- *    (Style 0..3 → face bits) instead of the open path's perpetual 15. Known
- *    families keep map bits | Regular | Italic (Italic covers chrome /
- *    placeholders that never appear in CreateFontMap). Families on the load
- *    list but absent from the map keep the vendor request (usually 15). Paste
- *    goes through LoadDocumentFonts2 without CheckFontNeeds, so it stays
- *    unclamped. Conversion savings need fontSources() to honor the same bits.
+ * 15c. Removed: narrowing NeedStyles to the faces Document_CreateFontMap saw.
+ *    The vendor's CheckFontLoadStyles indexes faces by FontStyle (Bold 1,
+ *    Italic 2) but reads slot 1 as Italic and slot 2 as Bold, so any request
+ *    other than 15 loads the wrong file; CreateFontMap also misses bold runs.
+ *    Italic text overlapped or the document failed to open. Keep the vendor's
+ *    15 (every face). The pure helpers below are only kept for their unit test.
  */
 
 /** NeedStyles face bits used by AscFonts / CFontLoader. */
@@ -102,91 +101,21 @@ type FontLoader = {
   LoadDocumentFonts2?: (...args: unknown[]) => unknown;
 };
 
-type LogicDocument = {
-  Document_CreateFontMap?: () => Record<string, unknown>;
-  Fonts?: unknown;
-};
-
 type EditorApi = {
   IsNeedDefaultFonts?: () => boolean;
   FontLoader?: FontLoader;
-  WordControl?: {
-    m_oLogicDocument?: LogicDocument;
-    m_oDrawingDocument?: { CheckFontNeeds?: (...args: unknown[]) => unknown };
-  };
 };
 
 type FontWindow = Window & {
   Asc?: { editor?: EditorApi };
   AscCommon?: { g_font_loader?: FontLoader };
   __ooFontLoadAccelerated?: boolean;
-  __ooFontNeedStylesHooked?: boolean;
-  __ooFontNeedStylesClamped?: boolean;
-  __ooFontNeedStylesDebug?: unknown;
 };
-
-function collectOpenNeedStyles(api: EditorApi): Record<string, number> | null {
-  try {
-    const create = api.WordControl?.m_oLogicDocument?.Document_CreateFontMap;
-    if (typeof create !== 'function') return null;
-    const map = create.call(api.WordControl!.m_oLogicDocument);
-    if (!map || typeof map !== 'object') return null;
-    const needs = needStylesByFamilyFromFontMap(map);
-    return Object.keys(needs).length > 0 ? needs : null;
-  } catch {
-    return null;
-  }
-}
-
-function rewriteFontsNeedStyles(fonts: unknown, needs: Record<string, number>): void {
-  if (!fonts || typeof fonts !== 'object') return;
-  for (const key of Object.keys(fonts as object)) {
-    const font = (fonts as Record<string, { name?: string; Name?: string; NeedStyles?: number }>)[key];
-    if (!font || typeof font !== 'object') continue;
-    const name = font.name ?? font.Name;
-    if (typeof name !== 'string' || !name) continue;
-    font.NeedStyles = clampNeedStylesForFamily(font.NeedStyles, needs[name]);
-  }
-}
-
-/** Primary 15c hook: runs after Fonts is built, before LoadDocumentFonts reads it. */
-function installNeedStylesClamp(fontWin: FontWindow, fontApi: EditorApi): boolean {
-  if (fontWin.__ooFontNeedStylesHooked) return true;
-  const drawing = fontApi.WordControl?.m_oDrawingDocument;
-  if (!drawing || typeof drawing.CheckFontNeeds !== 'function') return false;
-  const origCheck = drawing.CheckFontNeeds.bind(drawing);
-  drawing.CheckFontNeeds = (...args: unknown[]) => {
-    const out = origCheck(...args);
-    try {
-      const needs = collectOpenNeedStyles(fontApi);
-      const fonts = fontApi.WordControl?.m_oLogicDocument?.Fonts;
-      fontWin.__ooFontNeedStylesDebug = {
-        via: 'CheckFontNeeds',
-        hasMap: needs !== null,
-        familyCount: needs ? Object.keys(needs).length : 0,
-        sample: needs ? Object.entries(needs).slice(0, 8) : [],
-        fontsType: fonts == null ? 'null' : Array.isArray(fonts) ? 'array' : typeof fonts,
-      };
-      if (needs && fonts) {
-        rewriteFontsNeedStyles(fonts, needs);
-        fontWin.__ooFontNeedStylesClamped = true;
-      }
-    } catch {
-      // best-effort: open still works with NeedStyles 15
-    }
-    return out;
-  };
-  fontWin.__ooFontNeedStylesHooked = true;
-  return true;
-}
 
 export function installFontLoadAcceleration(win: Window): boolean {
   const fontWin = win as FontWindow;
   const fontApi = fontWin.Asc?.editor;
   if (!fontApi) return false;
-
-  // DrawingDocument appears after FontLoader; keep trying on each poll.
-  installNeedStylesClamp(fontWin, fontApi);
 
   const loader = fontWin.AscCommon?.g_font_loader ?? fontApi.FontLoader;
   if (loader && typeof loader.LoadDocumentFonts === 'function' && !fontWin.__ooFontLoadAccelerated) {
@@ -201,8 +130,7 @@ export function installFontLoadAcceleration(win: Window): boolean {
       for (const info of loader.fonts_loading || []) {
         // NeedStyles 15 (all faces) is what the loader itself resolves to when
         // it later inspects the entry; mirror that superset so no face the poll
-        // will wait for is left un-requested. After 15c clamping, NeedStyles is
-        // usually a subset and need* flags from CheckFontLoadStyles drive this.
+        // will wait for is left un-requested.
         const wantAll = info.NeedStyles === undefined || (info.NeedStyles & NEED_STYLE_ALL) === NEED_STYLE_ALL;
         const faces: Array<[boolean | undefined, number]> = [
           [wantAll || info.needR, info.indexR],
@@ -229,22 +157,6 @@ export function installFontLoadAcceleration(win: Window): boolean {
 
     const origLoad = loader.LoadDocumentFonts.bind(loader);
     loader.LoadDocumentFonts = (...args: unknown[]) => {
-      // Belt: if CheckFontNeeds was missed (PDF / unusual path), clamp here too.
-      try {
-        const needs = collectOpenNeedStyles(fontApi);
-        if (needs) {
-          rewriteFontsNeedStyles(args[0] ?? fontApi.WordControl?.m_oLogicDocument?.Fonts, needs);
-          fontWin.__ooFontNeedStylesClamped = true;
-          fontWin.__ooFontNeedStylesDebug = {
-            via: 'LoadDocumentFonts',
-            hasMap: true,
-            familyCount: Object.keys(needs).length,
-            sample: Object.entries(needs).slice(0, 8),
-          };
-        }
-      } catch {
-        // best-effort
-      }
       const out = origLoad(...args);
       try {
         prefetchQueued();
@@ -268,16 +180,7 @@ export function installFontLoadAcceleration(win: Window): boolean {
     }
 
     fontWin.__ooFontLoadAccelerated = true;
-    console.log(
-      '[OO] font-load acceleration installed (no default-font preload, parallel prefetch, open NeedStyles clamp)',
-    );
+    console.log('[OO] font-load acceleration installed (no default-font preload, parallel prefetch)');
   }
-  // Ready for the poll to stop only once both the loader wrap and the
-  // CheckFontNeeds clamp are in place. Spreadsheet / PDF frames never grow a
-  // word-style DrawingDocument.CheckFontNeeds -- treat the clamp as satisfied
-  // there so the iframe poll does not spin forever.
-  const path = String(fontWin.location?.pathname ?? '');
-  const clampOptional = /spreadsheeteditor|pdfeditor|celleditor/i.test(path);
-  const clampReady = Boolean(fontWin.__ooFontNeedStylesHooked) || clampOptional;
-  return Boolean(fontWin.__ooFontLoadAccelerated && clampReady);
+  return Boolean(fontWin.__ooFontLoadAccelerated);
 }

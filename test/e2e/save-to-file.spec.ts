@@ -4,6 +4,7 @@ import type { Page } from '@playwright/test';
 import { readHistoryDocs, readHistoryKeys } from './lib/history-db';
 import { buildDocx, ooxmlText, zipEntryText } from './lib/ooxml';
 import { expect, test } from './lib/l0';
+import { openLocalFile } from './lib/open-local';
 import { typeIntoDocument, waitForEditorReady as waitForSdkReady } from './actions/editor';
 
 /**
@@ -454,10 +455,7 @@ test.describe('saving into the document own file (real editor)', () => {
     const path = join(dir, 'WriteBack.docx');
     writeFileSync(path, buildDocx('first paragraph'));
 
-    await page.goto('/');
-    const chooserPromise = page.waitForEvent('filechooser');
-    await page.locator('#hero-open').click();
-    (await chooserPromise).setFiles(path);
+    await openLocalFile(page, path);
 
     await waitForEditorReady(page);
     const sdk = page.frameLocator('iframe[name="frameEditor"]').locator('#editor_sdk');
@@ -492,10 +490,7 @@ test.describe('saving into the document own file (real editor)', () => {
     const path = join(dir, 'Reopened.docx');
     writeFileSync(path, buildDocx('before reload'));
 
-    await page.goto('/');
-    const chooserPromise = page.waitForEvent('filechooser');
-    await page.locator('#hero-open').click();
-    (await chooserPromise).setFiles(path);
+    await openLocalFile(page, path);
     await waitForEditorReady(page);
 
     const sdk = page.frameLocator('iframe[name="frameEditor"]').locator('#editor_sdk');

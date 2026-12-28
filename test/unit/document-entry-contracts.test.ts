@@ -22,13 +22,11 @@ vi.mock('../../lib/onlyoffice-editor', () => ({
   setReadonlyMode: native.readonly,
   requestSaveDocument: vi.fn(),
 }));
-vi.mock('../../lib/agent-plugin/tools', () => ({ getDocumentTextTool: {} }));
 vi.mock('ranuts/utils', async (original) => ({
   ...(await original<typeof import('ranuts/utils')>()),
   MessageCodec: { decodeFileChunked: native.decode },
 }));
 import { onCreateNew, onOpenDocument, openDocumentFromUrl, openLocalFile } from '../../lib/document';
-import { initWebMcp, disposeWebMcp, type WebMcpTool } from '../../lib/web-mcp';
 import { events } from '../../lib/events';
 import { initEmbedApi } from '../../lib/embed-api';
 
@@ -55,22 +53,11 @@ beforeEach(() => {
   history.replaceState(null, '', '/editor');
 });
 afterEach(() => {
-  disposeWebMcp();
-  delete (document as Document & { modelContext?: unknown }).modelContext;
   for (const [type, listener, options] of listeners.mock.calls) window.removeEventListener(type, listener, options);
   document.body.classList.remove('embed-mode');
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
-
-function registeredBufferTool(): WebMcpTool {
-  const tools = new Map<string, WebMcpTool>();
-  Object.assign(document, {
-    modelContext: { registerTool: (tool: WebMcpTool) => tools.set(tool.name, tool), unregisterTool: vi.fn() },
-  });
-  initWebMcp();
-  return tools.get('open_document_buffer')!;
-}
 
 describe('local open outcome ownership', () => {
   it('rejects a failed native open so its caller cannot report success', async () => {
@@ -79,37 +66,26 @@ describe('local open outcome ownership', () => {
     expect(native.start).not.toHaveBeenCalled();
   });
 
-  it('reports a registered buffer tool failure without changing the old editor readonly state', async () => {
+  it('leaves the old editor readonly state alone when an open fails', async () => {
     native.convert.mockRejectedValueOnce(new Error('conversion failed'));
-    const result = await registeredBufferTool().execute({
-      fileName: 'Broken.docx',
-      base64: btoa('broken'),
-      readonly: true,
-    });
-    expect(result.isError).toBe(true);
-    expect(JSON.parse(result.content[0].text)).toMatchObject({ ok: false, error: 'conversion failed' });
+    await expect(openLocalFile(new File(['broken'], 'Broken.docx'), { readonly: true })).rejects.toThrow();
     expect(native.readonly).not.toHaveBeenCalled();
   });
 
-  it('applies buffer readonly as part of the owned open rather than a later global mutation', async () => {
-    const result = await registeredBufferTool().execute({
-      fileName: 'Read.docx',
-      base64: btoa('read'),
-      readonly: true,
-    });
-    expect(result.isError).not.toBe(true);
+  it('applies readonly as part of the owned open rather than a later global mutation', async () => {
+    await openLocalFile(new File(['read'], 'Read.docx'), { readonly: true });
     expect(native.convert).toHaveBeenCalledWith(expect.objectContaining({ readonly: true }));
     expect(native.readonly).not.toHaveBeenCalled();
   });
 
-  it('reports a superseded tool open as cancelled after a replacement commits', async () => {
+  it('rejects a superseded open after a replacement commits', async () => {
     let finish!: (saved: boolean) => void;
     native.remember.mockImplementationOnce(() => new Promise((resolve) => (finish = resolve)));
-    const result = registeredBufferTool().execute({ fileName: 'Old.docx', base64: btoa('old'), readonly: true });
+    const result = expect(openLocalFile(new File(['old'], 'Old.docx'), { readonly: true })).rejects.toThrow();
     await vi.waitFor(() => expect(native.remember).toHaveBeenCalled());
     await onCreateNew('.xlsx');
     finish(true);
-    expect((await result).isError).toBe(true);
+    await result;
     expect(native.readonly).not.toHaveBeenCalled();
     expect(native.start).toHaveBeenCalledWith(expect.objectContaining({ title: 'Untitled.xlsx' }));
   });

@@ -1,5 +1,6 @@
 import { readdir, readFile, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const ASSISTANT_ENTRY = 'lib/agent-plugin/agent-plugin.ts';
 const GENERATED_ASSET = /^assets\/[A-Za-z0-9_.-]+\.(?:m?js|css|wasm|woff2)$/;
@@ -35,7 +36,7 @@ function capabilityFor(source) {
     /\/node_modules\/(?:(?:\.pnpm\/[^/]+\/node_modules\/)?)pdfjs-dist\//.test('/' + source) ||
     /\/node_modules\/(?:(?:\.pnpm\/[^/]+\/node_modules\/)?)pdf-lib\//.test('/' + source) ||
     source.endsWith('/pdf-reference-reader.ts') ||
-    /(?:^|\/)lib\/pdf-measure\/(?:overlay|pdf-persist|snap|mcp-bridge)\.ts$/.test(source)
+    /(?:^|\/)lib\/pdf-measure\/(?:overlay|pdf-persist|snap)\.ts$/.test(source)
   )
     return 'pdf';
 }
@@ -120,4 +121,5 @@ export async function stampOfflineAssets(directory) {
   );
   return assets;
 }
-if (process.argv[1]?.endsWith('/offline-assets.mjs')) await stampOfflineAssets(process.argv[2] ?? 'dist');
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url))
+  await stampOfflineAssets(process.argv[2] ?? 'dist');

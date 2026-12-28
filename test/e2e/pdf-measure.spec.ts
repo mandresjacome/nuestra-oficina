@@ -1,5 +1,6 @@
 import { buildDocx, toBase64 } from './lib/ooxml';
 import { expect, test } from './lib/l0';
+import { openLocalFile } from './lib/open-local';
 
 test('PDF measure tool calibrates scale, measures distance/area/angle, and stays anchored on scroll (#217)', async ({
   page,
@@ -19,16 +20,11 @@ test('PDF measure tool calibrates scale, measures distance/area/angle, and stays
     toBase64(buildDocx('Floor plan 10m x 5m')),
   );
 
-  // Open the non-embed editor and load the PDF via the file input.
-  await page.goto('/editor?locale=en');
-  await page
-    .locator('input[type="file"]')
-    .first()
-    .setInputFiles({
-      name: 'plan.pdf',
-      mimeType: 'application/pdf',
-      buffer: Buffer.from(pdfBytes),
-    });
+  await openLocalFile(page, {
+    name: 'plan.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from(pdfBytes),
+  });
 
   // Wait for the PDF editor frame and the PDF-only Measure sidebar button.
   await expect.poll(() => page.frames().some((f) => f.url().includes('/pdfeditor/')), { timeout: 60_000 }).toBe(true);

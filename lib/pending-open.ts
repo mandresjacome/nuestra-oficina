@@ -1,7 +1,6 @@
-// Consume a file handed off by a static landing page (public/open-local.js):
-// the page stashes the picked file in IndexedDB and navigates to the app with
-// `?open=local`; the app takes it out (one-shot) and opens it. The DB / store /
-// key names here must stay in sync with public/open-local.js.
+// Hand a picked file from a start page to the editor: the page stashes it in
+// IndexedDB and navigates to the app with `?open=local`; the app takes it out
+// (one-shot) and opens it.
 const DB_NAME = 'document-handoff';
 const STORE = 'files';
 const KEY = 'pending';
@@ -13,8 +12,7 @@ const KEY = 'pending';
  * a null error) when asked to structured-clone a File or a Blob into
  * IndexedDB, which broke the handoff outright there -- the landing page took
  * its "IndexedDB unavailable" fallback and dropped the file the visitor had
- * just picked. This shape clones on every engine; public/open-local.js writes
- * it and this module rebuilds the File from it.
+ * just picked. This shape clones on every engine.
  */
 type PendingRecord = {
   name: string;
@@ -61,16 +59,12 @@ const toRecord = async (file: File): Promise<PendingRecord> => ({
 
 /**
  * Stash a picked file for the editor to take on boot, then the caller
- * navigates to `?open=local`. This is the same handoff public/open-local.js
- * performs for the static landing pages; /history needs it too (it is an app
- * page that deliberately does not load the editor bundle, so it cannot open a
- * file itself), and the DB/store/key names belong to this module.
+ * navigates to `?open=local`.
  */
 export const stashPendingFile = async (file: File): Promise<boolean> => {
   if (typeof indexedDB === 'undefined') return false;
   // By reference first, bytes only if the store will not keep a File, and the
-  // write is confirmed rather than trusted -- the same decision, spelled out,
-  // in public/open-local.js.
+  // write is confirmed rather than trusted.
   if ((await put(file)) && (await peek()) instanceof Blob) return true;
   try {
     return await put(await toRecord(file));

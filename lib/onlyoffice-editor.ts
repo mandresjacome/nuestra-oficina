@@ -1,3 +1,4 @@
+import { homePath, isEditorRoute } from './app-home';
 import { isEmbedMode } from './embed-mode';
 import { getDocumentCloseRevision } from './document-open';
 import 'ranui/message';
@@ -50,7 +51,7 @@ import { hasUnsavedPdfMeasurements, resetPdfMeasureSession } from './pdf-measure
  * viewport layout, the readonly restriction and the SDK accessors.
  *
  * The exports below are this package's public surface; lib/embed-api,
- * lib/web-mcp, lib/converter and the unit tests import them from here.
+ * lib/converter and the unit tests import them from here.
  */
 export {
   SAVE_READY_WAIT_MS,
@@ -187,13 +188,15 @@ function createPersonalEditorInstance(config: {
       // spreadsheet editor (found by the UI crawl).
       coEditing: { mode: 'fast', change: false },
       lang: editorLang,
+      // Pesos, dates and centimetres: plain Spanish means euros to the engine.
+      ...(editorLang === 'es' ? { region: 'es-CO' } : {}),
       user: {
         id: 'local-user',
         name: 'Guest',
       },
       customization: {
         ...(!isEmbedMode()
-          ? { goback: { url: new URL('/', location.href).href, blank: false, text: t('editorBackHome') } }
+          ? { goback: { url: new URL(homePath(), location.href).href, blank: false, text: t('editorBackHome') } }
           : {}),
         help: false,
         // Keep About reachable for copyright, version, license and source
@@ -428,7 +431,7 @@ export function createEditorInstance(config: {
 }
 
 export async function loadEditorApi(): Promise<void> {
-  if (!window.DocsAPI && /^\/editor(?:\.html)?\/?$/.test(location.pathname)) await waitForAppWorkerControl();
+  if (!window.DocsAPI && isEditorRoute()) await waitForAppWorkerControl();
   return new Promise((resolve, reject) => {
     // Check if already loaded
     if (window.DocsAPI) {

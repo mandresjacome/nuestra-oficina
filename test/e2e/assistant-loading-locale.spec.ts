@@ -1,26 +1,22 @@
 import { expect, test } from './lib/l0';
+import { openLocalFile } from './lib/open-local';
 import { buildDocx } from './lib/ooxml';
 
 for (const entry of ['docx', 'xlsx', 'pptx', 'open'] as const) {
-  test(`English homepage keeps ${entry} and its assistant English after a Chinese preference`, async ({ page }) => {
+  test(`an English link keeps ${entry} and its assistant English after a Chinese preference`, async ({ page }) => {
     test.setTimeout(90_000);
     await page.addInitScript(() => {
       localStorage.setItem('document-lang', 'zh');
       localStorage.setItem('document-assistant-enabled', 'true');
       document.cookie = 'locale=zh-CN;path=/';
     });
-    await page.goto('/');
     if (entry === 'open') {
-      const chooser = page.waitForEvent('filechooser');
-      await page.locator('#hero-open').click();
-      await (
-        await chooser
-      ).setFiles({
+      await openLocalFile(page, {
         name: 'locale-test.docx',
         mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
         buffer: Buffer.from(buildDocx('English document.')),
       });
-    } else await page.locator(`#hero-new-${entry}`).click();
+    } else await page.goto(`/editor?locale=en&new=${entry}`);
     await page.waitForURL('**/editor?**');
     expect(new URL(page.url()).searchParams.get('locale')).toBe('en');
     await page.waitForFunction(() => Boolean(window.__ooFrames.readyEditor()));

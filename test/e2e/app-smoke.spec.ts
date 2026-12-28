@@ -1,14 +1,14 @@
 import { expect, test } from './lib/l0';
 import { waitForEditorReady } from './actions/editor';
 
-test('homepage is the static landing: hero present, no editor bundle', async ({ page }) => {
+test('the front page offers the three programs and loads no editor', async ({ page }) => {
   const pageErrors: string[] = [];
   page.on('pageerror', (error) => pageErrors.push(error.message));
 
   await page.goto('/');
 
-  await expect(page.locator('#landing-hero')).toBeVisible();
-  await expect(page.locator('#hero-open')).toBeVisible();
+  await expect(page.locator('.panel section')).toHaveCount(3);
+  await expect(page.locator('.drop [data-open]')).toBeVisible();
   // Route split: / never mounts the editor shell, so nothing the editor
   // bundle builds is on the page.
   await expect(page.locator('#iframe')).toHaveCount(0);
@@ -69,10 +69,10 @@ test('the editor page fits the viewport and renders in the ranui typeface', asyn
   expect(layout.fontFamily).toMatch(/Geist/);
 });
 
-test('bare /editor with nothing to open goes back to the landing', async ({ page }) => {
+test('bare /editor with nothing to open goes back to the front page', async ({ page }) => {
   await page.goto('/editor');
   await page.waitForURL((u) => u.pathname === '/');
-  await expect(page.locator('#landing-hero')).toBeVisible();
+  await expect(page.locator('.panel')).toBeVisible();
 });
 
 test('manifest and service worker assets are reachable', async ({ request }) => {

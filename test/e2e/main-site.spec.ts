@@ -2,11 +2,10 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildDocx, ooxmlText, zipEntryText } from './lib/ooxml';
 import { expect, test } from './lib/l0';
+import { openLocalFile } from './lib/open-local';
 
 /**
- * The standalone site (index.html), not the embed demo: what users actually
- * click. Open a local file through the hero button and the native file
- * chooser, type into the real editor, save with Ctrl+S and receive the
+ * The standalone editor, not the embed demo. Open a local file, type into the real editor, save with Ctrl+S and receive the
  * download; and the "New Excel" flow. Matrix section C "standalone 主站".
  *
  * showSaveFilePicker is removed so saveFileToDisk takes the anchor-download
@@ -30,7 +29,7 @@ test.describe('standalone site (real editor)', () => {
       { timeout: 90_000 },
     );
 
-  test('open a local docx from the hero button, type, Ctrl+S downloads the edited file', async ({ page }) => {
+  test('open a local docx, type, Ctrl+S downloads the edited file', async ({ page }) => {
     const fileName = '主站打开 (1).docx';
     await page.addInitScript(() => {
       const root = window.top as Window & { __mainSiteDownloadNames?: string[] };
@@ -65,10 +64,7 @@ test.describe('standalone site (real editor)', () => {
     const nativeDownload = await nativeDownloadPromise;
     const nativeSuggestedName = nativeDownload.suggestedFilename();
     await nativeDownload.delete();
-    const chooserPromise = page.waitForEvent('filechooser');
-    await page.locator('#hero-open').click();
-    const chooser = await chooserPromise;
-    await chooser.setFiles(path);
+    await openLocalFile(page, path);
 
     await waitForEditorReady(page);
     const sdk = page.frameLocator('iframe[name="frameEditor"]').locator('#editor_sdk');
@@ -90,9 +86,8 @@ test.describe('standalone site (real editor)', () => {
     expect(ooxmlText((await zipEntryText(bytes, 'word/document.xml')) || '')).toContain('main site paragraph typed');
   });
 
-  test('New Excel from the hero creates a blank workbook that saves via Ctrl+S', async ({ page }) => {
-    await page.goto('/');
-    await page.locator('#hero-new-xlsx').click();
+  test('New Excel creates a blank workbook that saves via Ctrl+S', async ({ page }) => {
+    await page.goto('/editor?locale=en&new=xlsx');
     await waitForEditorReady(page);
     const frame = page.frameLocator('iframe[name="frameEditor"]');
     const sdk = frame.locator('#editor_sdk');

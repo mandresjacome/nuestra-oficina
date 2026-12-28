@@ -46,7 +46,7 @@ test.describe('landing page warm-up', () => {
    */
   test('every editor engine ends up cached, not just the shared core', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('#landing-hero')).toBeVisible();
+    await expect(page.locator('main h1')).toBeVisible();
     await page.evaluate(() => navigator.serviceWorker.ready);
 
     // Driven directly rather than waiting on idle timing, which is unbounded.
@@ -81,7 +81,7 @@ test.describe('landing page warm-up', () => {
 
   test('the core assets end up in the service worker cache without any interaction', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('#landing-hero')).toBeVisible();
+    await expect(page.locator('main h1')).toBeVisible();
 
     // The warm-up deliberately waits for the worker: bytes fetched before it
     // controls the page would only reach the HTTP cache.
@@ -153,7 +153,7 @@ test.describe('landing page warm-up', () => {
    */
   test('after warming, opening a document does not re-request the core files', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('#landing-hero')).toBeVisible();
+    await expect(page.locator('main h1')).toBeVisible();
     await page.evaluate(() => navigator.serviceWorker.ready);
     const core = await page.evaluate(() => (window as any).__landingPrefetch.CORE as string[]);
     // Once a second, for the reason spelled out in the test above.

@@ -1,6 +1,7 @@
 import { captureClipboard } from './lib/clipboard';
 import { mockApi } from './lib/mock-api';
 import { expect, test } from './lib/l0';
+import { openLocalFile } from './lib/open-local';
 import { buildDocx, toBase64 } from './lib/ooxml';
 
 // Controlled latency verifies editing and focus during a real panel request,
@@ -78,10 +79,7 @@ for (const ext of ['docx', 'xlsx', 'pptx', 'pdf'] as const) {
     });
     try {
       if (pdf) {
-        await page.goto('/');
-        const chooser = page.waitForEvent('filechooser');
-        await page.locator('#hero-open').click();
-        await (await chooser).setFiles({ name: 'focus.pdf', mimeType: 'application/pdf', buffer: Buffer.from(pdf) });
+        await openLocalFile(page, { name: 'focus.pdf', mimeType: 'application/pdf', buffer: Buffer.from(pdf) });
         await page.waitForURL(/\/editor/);
       } else await page.goto(`/editor?new=${ext}`);
       await page.waitForFunction(() => Boolean(window.__ooFrames.readyEditor()));

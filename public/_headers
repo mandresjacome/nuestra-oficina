@@ -4,13 +4,9 @@
 # that no longer exist after a deploy ("Refused to apply style… text/html").
 
 # Local WASM threads require an isolated document and matching iframe/Worker responses.
-# Origin-Trial enables WebMCP (document.modelContext) on Chrome for this origin;
-# the token is origin-bound and public by design (served on every HTML response).
-# Expires 2027-03-30 — renew at https://developer.chrome.com/origintrials before then.
 /*
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Embedder-Policy: require-corp
-  Origin-Trial: AoTQnso1/o/QqeuQm3gH09lR4HmxWJUQxRSUYnkQjbMWdpd+HLLxif1WgCRuWLGkSGLeJ9w21/lxYCQkkdJ3twoAAABPeyJvcmlnaW4iOiJodHRwczovL2VkaXQuY2hheHVzLmNvbTo0NDMiLCJmZWF0dXJlIjoiV2ViTUNQIiwiZXhwaXJ5IjoxODA2MzY0ODAwfQ==
 
 # Hashed build outputs: the filename changes every deploy → cache forever.
 /assets/*
@@ -33,19 +29,11 @@
 # deploys — browsers must revalidate so they always match the current HTML.
 /app-tokens.css
   Cache-Control: no-cache
-/home.css
-  Cache-Control: no-cache
 /landing.css
-  Cache-Control: no-cache
-/lang-switch.js
   Cache-Control: no-cache
 /sw-register.js
   Cache-Control: no-cache
-/open-local.js
-  Cache-Control: no-cache
 /landing-prefetch.js
-  Cache-Control: no-cache
-/history-recent.js
   Cache-Control: no-cache
 /theme-presentation.js
   Cache-Control: no-cache
@@ -121,8 +109,7 @@
 # brotli that no browser API can decode. It leaves application/octet-stream
 # alone, and that is what an unknown extension gets. Name this `.wasm`, or set
 # Content-Type here, and the editor stops loading under that job.
-# sws.toml carries the twin rule for the Docker image, vite.config.ts for
-# dev/preview. The loader labels the response application/wasm itself.
+# vite.config.ts carries the twin rule for dev/preview. The loader labels the response application/wasm itself.
 /sdkjs/common/wasm/x2t/x2t.wasm.br
   Content-Encoding: br
   Cache-Control: public, max-age=31536000, immutable
@@ -160,17 +147,3 @@
 # Final build identity is a deploy probe, never an offline asset.
 /build-identity.json
   Cache-Control: no-store
-
-# Agent & crawler discovery headers
-/
-  Link: </llms.txt>; rel="alternate"; type="text/plain", </meta.json>; rel="alternate"; type="application/json"
-/index.html
-  Link: </llms.txt>; rel="alternate"; type="text/plain", </meta.json>; rel="alternate"; type="application/json"
-/llms.txt
-  Content-Type: text/plain; charset=utf-8
-  Cache-Control: public, max-age=3600
-  Access-Control-Allow-Origin: *
-/meta.json
-  Content-Type: application/json; charset=utf-8
-  Cache-Control: public, max-age=3600
-  Access-Control-Allow-Origin: *

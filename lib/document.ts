@@ -1,4 +1,5 @@
 import { beginDocumentOpen, commitDocumentOpen, isMountedDocumentOpen } from './document-open';
+import { blankDocument } from './blank-documents';
 import { fetchRemoteDocument } from './remote-document';
 import { remoteFileName } from './remote-file-name';
 import { View } from '@alixex/ranview';
@@ -48,10 +49,17 @@ export const onCreateNew = async (ext: string, options?: { docId?: string }): Pr
     if (hideControlPanelFn) {
       hideControlPanelFn();
     }
-    const fileName = 'Untitled' + ext;
+    const { fileName, file: blank } = await blankDocument(ext);
+    opening.assertCurrent();
     await loadEditorApi();
     opening.assertCurrent();
-    await handleDocumentOperation({ fileName, isNew: true, signal: opening.signal, isCurrent: opening.isCurrent });
+    await handleDocumentOperation({
+      fileName,
+      isNew: !blank,
+      ...(blank ? { file: blank } : {}),
+      signal: opening.signal,
+      isCurrent: opening.isCurrent,
+    });
     if (!commitDocumentOpen(operation)) return;
     setDocmentObj({ fileName, file: undefined });
     clearDocumentSession();
