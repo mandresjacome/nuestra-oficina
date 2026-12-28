@@ -22,6 +22,7 @@ import { installStyleGallery } from './guards/style-gallery';
 import { installParagraphOptions } from './guards/paragraph-options';
 import { installFileMenu } from './guards/file-menu';
 import { installUpdateBell } from './guards/update-bell';
+import { installLocalFonts } from './guards/local-fonts';
 
 /**
  * Same-origin preparation of the editor iframe, applied from onAppReady and
@@ -52,6 +53,7 @@ export function bootstrapEditorFrame(win: Window): void {
   installOpenFailureGuard(win);
   shadowSharedWorker(win);
   installUnloadPagehide(win);
+  installLocalFonts(win);
   if (win.document) injectLocalChromeCss(win.document);
 }
 

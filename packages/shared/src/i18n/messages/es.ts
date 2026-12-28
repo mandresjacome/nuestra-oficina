@@ -642,4 +642,26 @@ export const es: Partial<I18nMessages> = {
   updateConfirm: 'Actualizar',
   updateSave: 'Guardar',
   updateLater: 'Después',
+  looksDifferent: '¿No se ve como en {app}?',
+  localFontsOffer: 'Este documento usa letras que aquí no tenemos, pero este computador sí: {names}.',
+  localFontsMore: '{names} y {count} más',
+  localFontsUse: 'Usar las letras de este computador',
+  localFontsLater: 'Ahora no',
+  localFontsWhere: 'Si cambias de opinión, está en Archivo, en «¿No se ve como en {app}?».',
+  localFontsOn: 'Listo: el documento ya usa las letras de este computador.',
+  localFontsNextTime: 'Listo. Guarda este documento y vuelve a abrirlo para verlo con las letras de este computador.',
+  localFontsRefused:
+    'No se pudieron usar las letras: el navegador no dio el permiso. Puedes intentarlo otra vez en Archivo, en «¿No se ve como en {app}?».',
+  localFontsAbout:
+    'Casi siempre es por las letras. Las que vienen con Office no se pueden repartir por internet, pero si este computador las tiene, tus documentos pueden usarlas. El navegador te pide permiso una sola vez y las letras no salen de este computador.',
+  localFontsBlocked:
+    'El navegador tiene bloqueado el permiso para usar las letras de este computador. Toca el ícono que está a la izquierda de la dirección, busca «Fuentes», elige «Permitir» y vuelve a cargar la página.',
+  localFontsUnsupported:
+    'Este navegador no puede usar las letras instaladas. Abre el documento en un computador con Chrome o Edge.',
+  localFontsActive:
+    'Este documento ya usa las letras que pide. Si algo sigue corrido, ábrelo en {app} para imprimirlo o pide el archivo en PDF: el PDF se ve igual en todas partes.',
+  localFontsMissing:
+    'Ya se usan las letras de este computador, pero estas no están instaladas: {names}. Si necesitas verlo exactamente igual, pide el archivo en PDF a quien lo hizo.',
+  localFontsUnderstood: 'Entendido',
+  originalUntouched: 'Tu archivo original está a salvo: abrirlo aquí no lo cambia.',
 };

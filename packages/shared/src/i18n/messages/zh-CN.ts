@@ -595,4 +595,22 @@ export const zhCN: I18nMessages = {
   updateConfirm: '更新',
   updateSave: '保存',
   updateLater: '稍后',
+  looksDifferent: '和 {app} 里看到的不一样？',
+  localFontsOffer: '本文档使用的字体这里没有，但这台电脑上有：{names}。',
+  localFontsMore: '{names} 等另外 {count} 种',
+  localFontsUse: '使用这台电脑的字体',
+  localFontsLater: '暂不',
+  localFontsWhere: '以后想用时，可在“文件”菜单的“和 {app} 里看到的不一样？”中找到。',
+  localFontsOn: '好了：文档已使用这台电脑的字体。',
+  localFontsNextTime: '好了。保存本文档并重新打开，即可用这台电脑的字体查看。',
+  localFontsRefused: '无法使用字体：浏览器没有授权。可在“文件”菜单的“和 {app} 里看到的不一样？”中重试。',
+  localFontsAbout:
+    '原因几乎总是字体。Office 自带的字体不能在网上分发，但如果这台电脑上有，你的文档就可以使用。浏览器只会请求一次授权，字体不会离开这台电脑。',
+  localFontsBlocked: '浏览器阻止了使用这台电脑的字体。点击地址左侧的图标，找到“字体”，选择“允许”，然后重新加载页面。',
+  localFontsUnsupported: '此浏览器无法使用已安装的字体。请在装有 Chrome 或 Edge 的电脑上打开文档。',
+  localFontsActive:
+    '本文档已使用它指定的字体。如果仍有错位，请在 {app} 中打开并打印，或索取 PDF：PDF 在任何地方看起来都一样。',
+  localFontsMissing: '已在使用这台电脑的字体，但以下字体没有安装：{names}。如果必须完全一致，请向作者索取 PDF。',
+  localFontsUnderstood: '知道了',
+  originalUntouched: '你的原始文件是安全的：在这里打开不会更改它。',
 };

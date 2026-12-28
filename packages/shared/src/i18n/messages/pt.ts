@@ -632,4 +632,26 @@ export const pt: Partial<I18nMessages> = {
   updateConfirm: 'Atualizar',
   updateSave: 'Salvar',
   updateLater: 'Depois',
+  looksDifferent: 'Não está como no {app}?',
+  localFontsOffer: 'Este documento usa fontes que não temos aqui, mas este computador tem: {names}.',
+  localFontsMore: '{names} e mais {count}',
+  localFontsUse: 'Usar as fontes deste computador',
+  localFontsLater: 'Agora não',
+  localFontsWhere: 'Se mudar de ideia, está no menu Arquivo, em “Não está como no {app}?”.',
+  localFontsOn: 'Pronto: o documento já usa as fontes deste computador.',
+  localFontsNextTime: 'Pronto. Salve este documento e abra-o de novo para vê-lo com as fontes deste computador.',
+  localFontsRefused:
+    'Não foi possível usar as fontes: o navegador não deu permissão. Você pode tentar de novo no menu Arquivo, em “Não está como no {app}?”.',
+  localFontsAbout:
+    'Quase sempre é por causa das fontes. As que vêm com o Office não podem ser distribuídas pela internet, mas, se este computador as tiver, seus documentos podem usá-las. O navegador pede permissão uma única vez e as fontes não saem deste computador.',
+  localFontsBlocked:
+    'O navegador está bloqueando o uso das fontes deste computador. Clique no ícone à esquerda do endereço, procure “Fontes”, escolha “Permitir” e recarregue a página.',
+  localFontsUnsupported:
+    'Este navegador não consegue usar as fontes instaladas. Abra o documento em um computador com Chrome ou Edge.',
+  localFontsActive:
+    'Este documento já usa as fontes que pede. Se algo ainda estiver fora do lugar, abra-o no {app} para imprimir ou peça o arquivo em PDF: o PDF fica igual em qualquer lugar.',
+  localFontsMissing:
+    'As fontes deste computador já estão em uso, mas estas não estão instaladas: {names}. Se precisar que fique exatamente igual, peça um PDF a quem o criou.',
+  localFontsUnderstood: 'Entendi',
+  originalUntouched: 'Seu arquivo original está seguro: abri-lo aqui não o altera.',
 };

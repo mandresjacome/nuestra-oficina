@@ -613,4 +613,26 @@ export const ko: Partial<I18nMessages> = {
   updateConfirm: '업데이트',
   updateSave: '저장',
   updateLater: '나중에',
+  looksDifferent: '{app}에서와 다르게 보이나요?',
+  localFontsOffer: '이 문서의 글꼴이 여기에는 없지만 이 컴퓨터에는 있습니다: {names}.',
+  localFontsMore: '{names} 외 {count}개',
+  localFontsUse: '이 컴퓨터의 글꼴 사용',
+  localFontsLater: '나중에',
+  localFontsWhere: '나중에 사용하려면 파일 메뉴의 "{app}에서와 다르게 보이나요?"를 선택하세요.',
+  localFontsOn: '이제 문서가 이 컴퓨터의 글꼴을 사용합니다.',
+  localFontsNextTime: '준비되었습니다. 이 문서를 저장하고 다시 열면 이 컴퓨터의 글꼴로 표시됩니다.',
+  localFontsRefused:
+    '브라우저 권한이 없어 글꼴을 사용할 수 없습니다. 파일 메뉴의 "{app}에서와 다르게 보이나요?"에서 다시 시도할 수 있습니다.',
+  localFontsAbout:
+    '거의 항상 글꼴 때문입니다. Office에 포함된 글꼴은 인터넷으로 배포할 수 없지만, 이 컴퓨터에 있으면 문서에서 사용할 수 있습니다. 브라우저는 한 번만 권한을 요청하며 글꼴은 이 컴퓨터 밖으로 나가지 않습니다.',
+  localFontsBlocked:
+    '브라우저가 이 컴퓨터의 글꼴 사용을 차단하고 있습니다. 주소 왼쪽의 아이콘을 클릭해 "글꼴"을 "허용"으로 바꾸고 페이지를 새로고침하세요.',
+  localFontsUnsupported:
+    '이 브라우저는 설치된 글꼴을 사용할 수 없습니다. Chrome 또는 Edge가 있는 컴퓨터에서 문서를 여세요.',
+  localFontsActive:
+    '이 문서는 이미 지정된 글꼴을 사용하고 있습니다. 그래도 어긋난 부분이 있으면 {app}에서 열어 인쇄하거나 PDF를 요청하세요. PDF는 어디서나 똑같이 보입니다.',
+  localFontsMissing:
+    '이 컴퓨터의 글꼴을 사용하고 있지만 다음 글꼴은 설치되어 있지 않습니다: {names}. 똑같이 보여야 한다면 작성자에게 PDF를 요청하세요.',
+  localFontsUnderstood: '확인',
+  originalUntouched: '원본 파일은 안전합니다. 여기서 열어도 바뀌지 않습니다.',
 };

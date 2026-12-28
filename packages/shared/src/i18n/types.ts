@@ -608,4 +608,20 @@ export interface I18nMessages {
   updateConfirm: string;
   updateSave: string;
   updateLater: string;
+  looksDifferent: string;
+  localFontsOffer: string;
+  localFontsMore: string;
+  localFontsUse: string;
+  localFontsLater: string;
+  localFontsWhere: string;
+  localFontsOn: string;
+  localFontsNextTime: string;
+  localFontsRefused: string;
+  localFontsAbout: string;
+  localFontsBlocked: string;
+  localFontsUnsupported: string;
+  localFontsActive: string;
+  localFontsMissing: string;
+  localFontsUnderstood: string;
+  originalUntouched: string;
 }

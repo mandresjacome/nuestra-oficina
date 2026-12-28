@@ -59,6 +59,30 @@ describe('vendor contract sentinel', () => {
     },
   );
 
+  /**
+   * Our own edits to the layout engine, listed in NOTICE. Each was measured
+   * against Word with documents made for it; without them the pictures, tables
+   * and tabs of a real document land in other places.
+   */
+  it.each([
+    [
+      'text beside a tight picture needs the room Word 2013 and later ask for',
+      '(d=n===WRAPPING_TYPE_SQUARE||AscCommon.document_compatibility_mode_Word15<=editor.WordControl.m_oLogicDocument.GetCompatibilityMode()?6.35:3.175,',
+    ],
+    [
+      'and so does text between two of them',
+      'e.typeLeft===WRAPPING_TYPE_THROUGH?AscCommon.document_compatibility_mode_Word15<=this.graphicPage.getCompatibilityMode()?6.35:3.175:6.35',
+    ],
+    ['text fits between two floating tables', 'd=b.bFlowObject&&e.bFlowObject?6.35:'],
+    [
+      'a paragraph that starts in the second column anchors its pictures there',
+      '0!==q&&d>w&&(Ba=d-w);for(;Ba<d&&r.Pages[Ba].EndLine<r.Pages[Ba].FirstLine;)++Ba;',
+    ],
+    ['a default tab that does not fit goes to the next line', 'h<k&&q>=k&&0>AscCommon.MMToTwips(e.Ind.Right)&&'],
+  ])('sdkjs/word/sdk-all.js keeps our layout fix: %s', (_, fragment) => {
+    expect(read('public/sdkjs/word/sdk-all.js').split(fragment)).toHaveLength(2);
+  });
+
   it('slide SDK still loads the theme catalog from <themesPath>/themes.js (our stub relies on it)', () => {
     const src = read('public/sdkjs/slide/sdk-all-min.js');
     expect(src).toContain('SetThemesPath');

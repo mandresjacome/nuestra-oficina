@@ -29,6 +29,7 @@ const PAIRS = [
   { substituted: 'Arial', backedBy: 'Liberation Sans', text: LATIN },
   { substituted: 'Times New Roman', backedBy: 'Liberation Serif', text: LATIN },
   { substituted: 'Calibri', backedBy: 'Carlito', text: LATIN },
+  { substituted: 'Century Gothic', backedBy: 'URW Gothic', text: LATIN },
   { substituted: 'SimSun', backedBy: 'Noto Serif SC', text: CJK },
   { substituted: 'Microsoft YaHei', backedBy: 'Noto Sans SC', text: CJK },
 ] as const;

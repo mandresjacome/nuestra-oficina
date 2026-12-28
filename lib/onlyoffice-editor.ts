@@ -41,6 +41,7 @@ import {
   resetCompactLayoutState,
   syncCompactLayout,
 } from './onlyoffice/viewport';
+import { prepareLocalFonts } from './local-fonts';
 import { hasUnsavedPdfMeasurements, resetPdfMeasureSession } from './pdf-measure/store';
 
 /**
@@ -112,6 +113,9 @@ function queueEditorOperation<T>(operation: () => Promise<T>): Promise<T> {
 // next document replaces it.
 let currentDocumentBlobUrl: string | null = null;
 
+// The document on screen, for as long as nobody has edited it.
+let untouchedDocument: { fileName: string; fileType: string } | null = null;
+
 let preparationTimer: number | undefined;
 
 function keepPreparingEditorIframe(): void {
@@ -145,6 +149,7 @@ function createPersonalEditorInstance(config: {
     URL.revokeObjectURL(currentDocumentBlobUrl);
     currentDocumentBlobUrl = null;
   }
+  untouchedDocument = { fileName, fileType };
   resetOpenState();
   resetPdfMeasureSession();
 
@@ -261,6 +266,9 @@ function createPersonalEditorInstance(config: {
       onDocumentReady: () => {
         markDocumentContentReady();
         window.dispatchEvent(new Event('document:content-ready'));
+        if (!isEmbedMode() && normalizedType !== 'pdf') {
+          void import('./local-fonts/offer').then(({ offerLocalFonts }) => offerLocalFonts());
+        }
         // The open succeeded, so the retry budget is spent and the bytes kept
         // for it are dead weight -- the editor holds the document itself, and
         // the blob it was mounted from is a second copy already. Keeping a
@@ -294,6 +302,7 @@ function createPersonalEditorInstance(config: {
           // walked the history back to the state it was opened in.
           if (!hasUnsavedPdfMeasurements()) markDocumentSaved();
         } else {
+          untouchedDocument = null;
           markDocumentDirty();
         }
       },
@@ -432,6 +441,8 @@ export function createEditorInstance(config: {
     const editorLang = getOnlyOfficeLang();
     console.log('Creating new editor instance for:', fileName, 'type:', fileType);
 
+    await prepareLocalFonts();
+
     // Once teardown starts, finish this replacement before serving the next
     // queued open. A later failed download must not leave the editor empty.
     // With no editor to replace, obsolete work can still be skipped safely.
@@ -440,6 +451,18 @@ export function createEditorInstance(config: {
     registerEditorFrameBootstrapHost();
     createPersonalEditorInstance({ fileName, fileType, binData, editorLang });
   });
+}
+
+/**
+ * Mount the document on screen again, from the same bytes. Answers false, and
+ * does nothing, once it has been edited: those bytes no longer are the document.
+ */
+export async function reopenCurrentDocument(): Promise<boolean> {
+  if (!untouchedDocument) return false;
+  const { fileName, fileType } = untouchedDocument;
+  const binData = currentDocumentBlobUrl ? await (await fetch(currentDocumentBlobUrl)).arrayBuffer() : undefined;
+  await createEditorInstance({ fileName, fileType, binData, readonly: getReadonlyMode() });
+  return true;
 }
 
 export async function loadEditorApi(): Promise<void> {

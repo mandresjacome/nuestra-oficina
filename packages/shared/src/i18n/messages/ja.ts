@@ -631,4 +631,26 @@ export const ja: Partial<I18nMessages> = {
   updateConfirm: '更新',
   updateSave: '保存',
   updateLater: 'あとで',
+  looksDifferent: '{app} と見た目が違いますか？',
+  localFontsOffer: 'この文書のフォントはここにはありませんが、このパソコンにはあります：{names}。',
+  localFontsMore: '{names} ほか {count} 件',
+  localFontsUse: 'このパソコンのフォントを使う',
+  localFontsLater: '今はしない',
+  localFontsWhere: 'あとで使う場合は、「ファイル」メニューの「{app} と見た目が違いますか？」から選べます。',
+  localFontsOn: 'このパソコンのフォントで文書を表示しています。',
+  localFontsNextTime: '準備できました。この文書を保存して開き直すと、このパソコンのフォントで表示されます。',
+  localFontsRefused:
+    'ブラウザーの許可が得られず、フォントを使えませんでした。「ファイル」メニューの「{app} と見た目が違いますか？」からもう一度試せます。',
+  localFontsAbout:
+    '原因はほとんどの場合フォントです。Office 付属のフォントはインターネットで配布できませんが、このパソコンに入っていれば文書で使えます。ブラウザーが許可を求めるのは一度だけで、フォントがこのパソコンの外に送られることはありません。',
+  localFontsBlocked:
+    'ブラウザーがこのパソコンのフォントの使用をブロックしています。アドレスの左のアイコンをクリックし、「フォント」を「許可」にして、ページを再読み込みしてください。',
+  localFontsUnsupported:
+    'このブラウザーはインストール済みのフォントを使えません。Chrome または Edge のあるパソコンで開いてください。',
+  localFontsActive:
+    'この文書は指定どおりのフォントで表示されています。まだずれている場合は、{app} で開いて印刷するか、PDF をもらってください。PDF はどこでも同じ見た目になります。',
+  localFontsMissing:
+    'このパソコンのフォントを使っていますが、次のフォントはインストールされていません：{names}。まったく同じ見た目が必要な場合は、作成者に PDF をもらってください。',
+  localFontsUnderstood: 'わかりました',
+  originalUntouched: '元のファイルは安全です。ここで開いても変更されません。',
 };

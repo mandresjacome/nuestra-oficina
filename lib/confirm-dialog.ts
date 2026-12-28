@@ -22,7 +22,8 @@ export interface ConfirmOptions {
   body: string;
   /** Label of the confirming action, e.g. "Delete". */
   confirmLabel: string;
-  cancelLabel: string;
+  /** Without it there is nothing to choose, only something to read. */
+  cancelLabel?: string;
   /** Marks the confirming action as destructive (see .confirm-ok styling). */
   danger?: boolean;
 }
@@ -49,7 +50,7 @@ export function confirmDialog(options: ConfirmOptions): Promise<boolean> {
     const cancel = ButtonBuilder()
       .class('confirm-cancel')
       .attr('type', 'button')
-      .text(options.cancelLabel)
+      .text(options.cancelLabel ?? '')
       .on('click', () => finish(false))
       .build();
 
@@ -65,7 +66,11 @@ export function confirmDialog(options: ConfirmOptions): Promise<boolean> {
       .attr('heading', options.title)
       .children(
         Div().class('confirm-body').text(options.body).build(),
-        Div().class('confirm-actions').attr('slot', 'footer').children(cancel, confirm).build(),
+        Div()
+          .class('confirm-actions')
+          .attr('slot', 'footer')
+          .children(...(options.cancelLabel ? [cancel] : []), confirm)
+          .build(),
       )
       // Escape, the mask and the close button all mean "no"; the component
       // fires `close` for each of them.

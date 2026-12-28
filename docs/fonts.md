@@ -70,6 +70,29 @@ own files — aliasing them onto the CJK fallback garbles latin text; SimSun /
 Microsoft YaHei carry their zh display names as extra aliases). The bytes are
 XOR-decoded with the same key before being written.
 
+## The fonts of the user's computer
+
+The fonts that come with Office cannot be published here, but a document only
+looks as its author left it with them. Chromium lends a page the installed ones
+once the user agrees (Local Font Access), and `lib/local-fonts` puts them in the
+catalog:
+
+- `offer.ts` offers it beside a document that names a font we lack and the
+  computer has, and explains the rest from the File menu.
+- `index.ts` keeps the list of faces in IndexedDB. Reading a few hundred takes a
+  second or two once; a font itself is read when a document first asks for it.
+  Nothing is uploaded.
+- `catalog.ts` merges that list into the three registries before the engine
+  reads them (guard 24): the real font takes the row of its substitute, and
+  unknown families go at the end, with their tile in the sprite.
+- The engine then requests `/fonts/local-<n>` like any other, and the request is
+  answered from the disk. The converter gets the same address, so an exported
+  PDF carries the same fonts.
+
+Only TrueType outlines are taken (see below for why), collections are split, and
+symbol fonts stay ours. Firefox, Safari and phones do not have the API: there
+the substitutes are what a document gets.
+
 ## Licensing
 
 Only add fonts you may redistribute (open-source licensed or licensed to

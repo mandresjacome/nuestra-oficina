@@ -114,6 +114,11 @@ The changes made to it are:
   * public/sdkjs/cell/sdk-all.js -- modified 2026-12-14 to preserve each
     cell's rowspan and include empty continuation rows when importing HTML
     tables from the clipboard into a spreadsheet.
+  * public/sdkjs/word/sdk-all.js -- modified 2026-12-28 in five places so that
+    pictures, tables and tabs land where Word puts them: the room text needs
+    beside a tight picture (Word 2013 documents and later) and between two
+    floating tables, the column a paragraph's pictures are anchored to when it
+    starts in the second one, and default tabs that do not fit in the line.
   * public/sdkjs/common/wasm/x2t/x2t_helper.js -- patched to load the x2t
     WebAssembly module through `Module.instantiateWasm` straight off the
     response, so the 42 MB binary is never materialised in memory, and to
@@ -133,7 +138,7 @@ The changes made to it are:
     decodes it. The decompressed bytes are unmodified and pinned by sha256 in
     test/unit/vendor-contract.test.ts.
   * public/sdkjs/common/Images/fonts_thumbnail*.png and *.png.bin -- the font
-    picker's name sprites, extended from 193 tiles to 202 so every family in
+    picker's name sprites, extended from 193 tiles to 205 so every family in
     the catalog has one. The vendor's own tiles are untouched; the nine added
     are rendered by bin/font-thumbnails.mjs. Without them the editor threw on
     scrolling the font list to the end (GitHub #218).
@@ -157,7 +162,8 @@ The changes made to it are:
     those files. Rows for the replaced families now point at the open-source
     face standing in for each, so a document asking for a proprietary name
     still resolves, and nine families were added for scripts the remaining set
-    did not cover.
+    did not cover. URW Gothic was added 2026-12-28 to stand in for Century
+    Gothic.
 
 Other than the changes listed above, public/sdkjs/ and public/web-apps/
 are not edited. The behavioural

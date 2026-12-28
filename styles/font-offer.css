@@ -1,0 +1,21 @@
+/* The card of lib/local-fonts/offer.ts, in a corner of the editor. Its text and
+   buttons are the ones of confirm-dialog.css. */
+.font-offer {
+  position: fixed;
+  right: var(--ran-space-6, 24px);
+  bottom: 44px;
+  z-index: 1000;
+  box-sizing: border-box;
+  display: grid;
+  gap: var(--ran-space-3);
+  width: min(400px, calc(100vw - 32px));
+  padding: var(--ran-space-4);
+  border: 1px solid var(--ran-color-border);
+  border-radius: var(--ran-radius-md, 8px);
+  background: var(--ran-color-bg-elevated, var(--ran-color-bg));
+  color: var(--ran-color-text);
+  box-shadow: 0 8px 28px rgb(0 0 0 / 0.18);
+}
+.font-offer-title {
+  font-weight: 600;
+}

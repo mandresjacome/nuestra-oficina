@@ -34,6 +34,18 @@ The OFL text travels with each file (nameID 13) and is reproduced in full at
 which is what makes subsetting them legitimate; the subsets keep the original
 family names, so nothing here claims to be a font it is not.
 
+## Added for Century Gothic (2026-12-28)
+
+| Family                                              | License                        | Upstream                                    |
+| --------------------------------------------------- | ------------------------------ | ------------------------------------------- |
+| URW Gothic (book, book oblique, demi, demi oblique) | AGPL 3.0 with a font exception | github.com/ArtifexSoftware/urw-base35-fonts |
+
+Copyright 2014 (URW)++ Design & Development. The exception lets a PostScript or
+PDF file carry these fonts whatever the license of the document. Its characters
+are exactly as wide as Century Gothic's. The files are modified: only the line
+metrics (`hhea`, `OS/2`), set to the ones documents in Century Gothic were laid
+out with, and the name records that say so and carry the license.
+
 ## The names those faces answer to
 
 The substitution happens in the registry, not in the files: `__fonts_infos`
@@ -46,6 +58,7 @@ document that names a proprietary family still resolves.
 | Times New Roman                                                          | Liberation Serif |
 | Courier New, Andale Mono                                                 | Liberation Mono  |
 | Calibri                                                                  | Carlito          |
+| Century Gothic                                                           | URW Gothic       |
 | Georgia                                                                  | DejaVu Serif     |
 | Verdana, Trebuchet MS, Comic Sans MS, Impact                             | DejaVu Sans      |
 | Webdings                                                                 | OpenSymbol       |

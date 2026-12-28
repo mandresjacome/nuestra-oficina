@@ -40,6 +40,7 @@
  */
 
 import { LEGACY_FORMATS, type OfficeMemory, prepareOpened, repairConverted, repairSaved } from '../../office-repair';
+import { localFaceAt, localFaceUrl } from '../../local-fonts';
 import { waitForFontSystem, type FontSystemWindow } from '../font-system';
 
 /**
@@ -186,7 +187,15 @@ class WorkerChannel {
  */
 async function fontSourcesWhenReady(win: FrameScope): Promise<FontSource[]> {
   await waitForFontSystem(win as unknown as FontSystemWindow);
-  return fontSources(win);
+  const sources = fontSources(win);
+  // The computer's own fonts (guard 24) have an address no worker can fetch.
+  await Promise.all(
+    sources.map(async (source) => {
+      const face = localFaceAt(source.url);
+      if (face >= 0) source.url = await localFaceUrl(face).catch(() => source.url);
+    }),
+  );
+  return sources;
 }
 
 export function fontSources(win: FrameScope): FontSource[] {

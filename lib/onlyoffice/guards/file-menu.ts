@@ -4,11 +4,14 @@
  * Both exist in the vendor build: Open only for its desktop program, and the
  * recent list only for a server that supplies one address per file. Here
  * neither is an address, so what they do is ours (lib/open-from-editor.ts).
+ * The third entry is all ours: what to do when a document looks different here
+ * (lib/local-fonts/offer.ts).
  *
  * With something to show, the recent list is also what File opens on.
  */
 import { t } from '@ranuts/shared/i18n';
 import { isEmbedMode } from '../../embed-mode';
+import { officeProgram } from '../../local-fonts';
 import { openAnotherFile, openRecentEntry, recentMenuItems } from '../../open-from-editor';
 
 interface FileMenu {
@@ -43,27 +46,31 @@ type FileMenuWindow = Window & {
 
 const EDITORS = /\/(?:documenteditor|spreadsheeteditor|presentationeditor)\//;
 
-function addOpenItem(frame: FileMenuWindow, menu: FileMenu): void {
+function addItems(frame: FileMenuWindow, menu: FileMenu): void {
   if (menu.$el.find('#fm-btn-local-open').length) return;
   const recent = menu.$el.find('#fm-btn-recent')[0];
   const MenuItem = frame.Common?.UI?.MenuItem;
   if (!recent || !MenuItem || !frame.$) return;
-  const element = frame.document.createElement('li');
-  element.id = 'fm-btn-local-open';
-  element.className = 'fm-btn';
-  recent.before(element);
-  menu.items.push(
-    new MenuItem({
-      el: frame.$(element),
-      action: 'file:open',
-      caption: menu.btnFileOpenCaption,
-      canFocused: false,
-      dataHint: 1,
-      dataHintDirection: 'left-top',
-      dataHintOffset: [-2, 22],
-      iconCls: 'menu__icon btn-open',
-    }),
-  );
+  const add = (id: string, place: 'before' | 'after', action: string, caption: string, iconCls: string): void => {
+    const element = frame.document.createElement('li');
+    element.id = id;
+    element.className = 'fm-btn';
+    recent[place](element);
+    menu.items.push(
+      new MenuItem({
+        el: frame.$!(element),
+        action,
+        caption,
+        canFocused: false,
+        dataHint: 1,
+        dataHintDirection: 'left-top',
+        dataHintOffset: [-2, 22],
+        iconCls: `menu__icon ${iconCls}`,
+      }),
+    );
+  };
+  add('fm-btn-local-open', 'before', 'file:open', menu.btnFileOpenCaption, 'btn-open');
+  add('fm-btn-local-fonts', 'after', 'file:fonts', t('looksDifferent', { app: officeProgram() }), 'btn-help');
 }
 
 export function installFileMenu(win: Window): boolean {
@@ -78,7 +85,7 @@ export function installFileMenu(win: Window): boolean {
   if (!menu.rendered) menu.render();
   if (!menu.panels) return false;
 
-  addOpenItem(frame, menu);
+  addItems(frame, menu);
   const picker = menu.panels.recent?.viewRecentPicker;
   if (picker) picker.emptyText = t('recentEmpty');
 
@@ -96,6 +103,11 @@ export function installFileMenu(win: Window): boolean {
     if (event === 'recent:open') {
       menu.hide();
       void openRecentEntry({ url: String(args?.[1]) });
+      return true;
+    }
+    if (event === 'item:click' && args?.[1] === 'file:fonts') {
+      menu.hide();
+      void import('../../local-fonts/offer').then(({ explainDifferences }) => explainDifferences());
       return true;
     }
     if (event === 'item:click' && args?.[1] === 'file:open') {

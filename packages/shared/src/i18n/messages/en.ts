@@ -622,4 +622,26 @@ export const en: I18nMessages = {
   updateConfirm: 'Update',
   updateSave: 'Save',
   updateLater: 'Later',
+  looksDifferent: 'Not what it looks like in {app}?',
+  localFontsOffer: 'This document uses fonts we do not have here, but this computer does: {names}.',
+  localFontsMore: '{names} and {count} more',
+  localFontsUse: 'Use the fonts on this computer',
+  localFontsLater: 'Not now',
+  localFontsWhere: 'If you change your mind, it is in the File menu, under “Not what it looks like in {app}?”.',
+  localFontsOn: 'Done: the document now uses the fonts on this computer.',
+  localFontsNextTime: 'Done. Save this document and open it again to see it with the fonts on this computer.',
+  localFontsRefused:
+    'The fonts could not be used: the browser did not give permission. You can try again in the File menu, under “Not what it looks like in {app}?”.',
+  localFontsAbout:
+    'It is almost always the fonts. The ones that come with Office cannot be shared online, but if this computer has them, your documents can use them. The browser asks for permission once, and the fonts never leave this computer.',
+  localFontsBlocked:
+    'The browser is blocking the use of the fonts on this computer. Click the icon to the left of the address, find “Fonts”, choose “Allow” and load the page again.',
+  localFontsUnsupported:
+    'This browser cannot use installed fonts. Open the document on a computer with Chrome or Edge.',
+  localFontsActive:
+    'This document already uses the fonts it asks for. If something is still out of place, open it in {app} to print it, or ask for a PDF: a PDF looks the same everywhere.',
+  localFontsMissing:
+    'The fonts on this computer are already in use, but these are not installed: {names}. If it has to look exactly the same, ask its author for a PDF.',
+  localFontsUnderstood: 'Got it',
+  originalUntouched: 'Your original file is safe: opening it here does not change it.',
 };

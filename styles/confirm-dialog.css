@@ -54,6 +54,7 @@
   font-size: var(--ran-text-copy-2);
   /* A file name can be long; the sentence around it should still be readable. */
   max-width: 46ch;
+  white-space: pre-line;
 }
 .confirm-actions {
   display: flex;

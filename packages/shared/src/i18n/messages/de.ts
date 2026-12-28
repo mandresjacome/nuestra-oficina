@@ -654,4 +654,28 @@ export const de: Partial<I18nMessages> = {
   updateConfirm: 'Aktualisieren',
   updateSave: 'Speichern',
   updateLater: 'Später',
+  looksDifferent: 'Sieht es anders aus als in {app}?',
+  localFontsOffer:
+    'Dieses Dokument verwendet Schriften, die wir hier nicht haben, dieser Computer aber schon: {names}.',
+  localFontsMore: '{names} und {count} weitere',
+  localFontsUse: 'Schriften dieses Computers verwenden',
+  localFontsLater: 'Nicht jetzt',
+  localFontsWhere: 'Falls du es dir anders überlegst: im Menü Datei unter „Sieht es anders aus als in {app}?“.',
+  localFontsOn: 'Fertig: Das Dokument verwendet jetzt die Schriften dieses Computers.',
+  localFontsNextTime:
+    'Fertig. Speichere dieses Dokument und öffne es erneut, um es mit den Schriften dieses Computers zu sehen.',
+  localFontsRefused:
+    'Die Schriften konnten nicht verwendet werden: Der Browser hat es nicht erlaubt. Du kannst es im Menü Datei unter „Sieht es anders aus als in {app}?“ noch einmal versuchen.',
+  localFontsAbout:
+    'Fast immer liegt es an den Schriften. Die von Office dürfen nicht über das Internet verteilt werden, aber wenn dieser Computer sie hat, können deine Dokumente sie verwenden. Der Browser fragt einmal um Erlaubnis, und die Schriften verlassen diesen Computer nicht.',
+  localFontsBlocked:
+    'Der Browser blockiert die Schriften dieses Computers. Klicke auf das Symbol links neben der Adresse, suche „Schriftarten“, wähle „Zulassen“ und lade die Seite neu.',
+  localFontsUnsupported:
+    'Dieser Browser kann keine installierten Schriften verwenden. Öffne das Dokument an einem Computer mit Chrome oder Edge.',
+  localFontsActive:
+    'Dieses Dokument verwendet bereits die gewünschten Schriften. Wenn noch etwas verrutscht ist, öffne es zum Drucken in {app} oder bitte um eine PDF-Datei: Sie sieht überall gleich aus.',
+  localFontsMissing:
+    'Die Schriften dieses Computers werden bereits verwendet, diese sind aber nicht installiert: {names}. Wenn es genau gleich aussehen muss, bitte die Person, die es erstellt hat, um eine PDF-Datei.',
+  localFontsUnderstood: 'Verstanden',
+  originalUntouched: 'Deine Originaldatei ist sicher: Sie hier zu öffnen ändert sie nicht.',
 };
