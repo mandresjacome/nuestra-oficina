@@ -114,11 +114,17 @@ The changes made to it are:
   * public/sdkjs/cell/sdk-all.js -- modified 2026-12-14 to preserve each
     cell's rowspan and include empty continuation rows when importing HTML
     tables from the clipboard into a spreadsheet.
-  * public/sdkjs/word/sdk-all.js -- modified 2026-12-28 in five places so that
-    pictures, tables and tabs land where Word puts them: the room text needs
-    beside a tight picture (Word 2013 documents and later) and between two
-    floating tables, the column a paragraph's pictures are anchored to when it
-    starts in the second one, and default tabs that do not fit in the line.
+  * public/sdkjs/word/sdk-all.js -- modified 2026-12-28 so that pictures, tables
+    and tabs land where Word puts them: the room text needs beside a tight
+    picture (Word 2013 documents and later) and between two floating tables,
+    the column a paragraph's pictures are anchored to when it starts in the
+    second one, and default tabs that do not fit in the line. Also: what does
+    not fit beside an object goes below it whole; a line whose object covers
+    the rest of the page stays at the top; content taller than its column ends
+    the page; pictures follow their paragraph when it moves; an indent wider
+    than the room beside an object; a floating table that does not fit in its
+    column; pictures anchored right before a line break go with the next line;
+    and an empty paragraph that only ends a section stays on its page.
   * public/sdkjs/common/wasm/x2t/x2t_helper.js -- patched to load the x2t
     WebAssembly module through `Module.instantiateWasm` straight off the
     response, so the 42 MB binary is never materialised in memory, and to

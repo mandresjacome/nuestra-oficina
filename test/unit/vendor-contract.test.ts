@@ -79,6 +79,34 @@ describe('vendor contract sentinel', () => {
       '0!==q&&d>w&&(Ba=d-w);for(;Ba<d&&r.Pages[Ba].EndLine<r.Pages[Ba].FirstLine;)++Ba;',
     ],
     ['a default tab that does not fit goes to the next line', 'h<k&&q>=k&&0>AscCommon.MMToTwips(e.Ind.Right)&&'],
+    [
+      'what does not fit beside an object goes below it whole',
+      'IsSingleRangeOnLine=function(a,b){return 1>=this.Lines[a].Ranges.length',
+    ],
+    [
+      'a line whose object covers the rest of the page stays at the top',
+      '(e.Y=this.Pages[h].Y,e.NoWrapLine=f,this.Pages[h].Overflow=!0)',
+    ],
+    ['content taller than its column ends the page', 'else if(Wa&recalcresultflags_Page||q.Overflow)for('],
+    [
+      'and the lines already placed are not laid out twice',
+      'e=b.EndLine>=b.StartLine?b.EndLine+1:b.StartLine,d=new CParaPage(',
+    ],
+    ['pictures follow their paragraph when it moves', 'k.PageNum===q&&!k.OwnShift&&k.PlacedFor&&'],
+    ['an indent wider than the room beside an object', 'd.Bidi||k<q||(k=this.Pages[b].X)'],
+    [
+      'a floating table that does not fit in its column goes to the next',
+      'if(w&&k!==q&&d>=h&&!0===this.RecalcInfo.Can_RecalcObject()',
+    ],
+    [
+      'pictures anchored right before a line break go with the next line',
+      'a.AnchorTail&&!ancT&&!x&&a.Set_LineBreakPos(Ca,x)',
+    ],
+    ['unless the picture has to stay on this page (it looped forever)', '(xb=!0,a.AnchorTail=!1,lb.Set_FlowObject('],
+    [
+      'an empty paragraph that only ends a section stays on its page',
+      '!(f<k+25&&0===a&&this.Parent===this.LogicDocument&&void 0!==this.Get_SectionPr()&&',
+    ],
   ])('sdkjs/word/sdk-all.js keeps our layout fix: %s', (_, fragment) => {
     expect(read('public/sdkjs/word/sdk-all.js').split(fragment)).toHaveLength(2);
   });
