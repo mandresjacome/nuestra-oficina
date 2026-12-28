@@ -591,4 +591,15 @@ export interface I18nMessages {
   pdfMeasureHintAngle: string;
   pdfMeasureHintArea: string;
   pdfMeasureHintDistance: string;
+  recentOnDevice: string;
+  recentCopy: string;
+  recentEmpty: string;
+  openInNewWindowBody: string;
+  openInNewWindowConfirm: string;
+  openUnsupported: string;
+  openHandoffFailed: string;
+  openRecentMissing: string;
+  openRecentDenied: string;
+  paragraphOptions: string;
+  paragraphOptionsHint: string;
 }

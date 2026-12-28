@@ -18,6 +18,7 @@
  */
 import { t } from '@ranuts/shared/i18n';
 import { HANDLES_STORE, requestToPromise, withStores } from './history/db';
+import { rememberRecentFile } from './recent-files';
 
 /** Only the parts of the File System Access API this module uses. */
 interface WritableFileStream {
@@ -204,6 +205,7 @@ export async function saveToDiskFile(
     return 'unavailable';
   }
 
+  if (!isExport) void rememberRecentFile(handle as unknown as FileSystemFileHandle);
   notifySaved(handle.name || file.name);
   return 'written';
 }

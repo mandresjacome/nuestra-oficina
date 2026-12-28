@@ -19,6 +19,8 @@ import { installBadImageUrlGuard } from './guards/bad-image-url';
 import { installX2tWorkerProxy } from './guards/x2t-worker';
 import { installAssistantFocusGuard } from './guards/assistant-focus';
 import { installStyleGallery } from './guards/style-gallery';
+import { installParagraphOptions } from './guards/paragraph-options';
+import { installFileMenu } from './guards/file-menu';
 
 /**
  * Same-origin preparation of the editor iframe, applied from onAppReady and
@@ -76,6 +78,8 @@ export function prepareEditorIframe(): boolean {
       const longActionGuarded = installLongActionLeakGuard(win);
 
       const styleGalleryInstalled = installStyleGallery(win);
+      const paragraphOptionsInstalled = installParagraphOptions(win);
+      const fileMenuInstalled = installFileMenu(win);
       installSeriesSettingsGuard(win);
       installStdevaGuard(win);
       const fontLoadAccelerated = installFontLoadAcceleration(win);
@@ -101,6 +105,8 @@ export function prepareEditorIframe(): boolean {
         wasmBinaryHandled &&
         assistantFocusGuarded &&
         styleGalleryInstalled &&
+        paragraphOptionsInstalled &&
+        fileMenuInstalled &&
         // Font acceleration needs the loader, which lands late in the boot;
         // stopping the poll before that leaves the serial vendor path in place.
         fontLoadAccelerated

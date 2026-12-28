@@ -613,4 +613,16 @@ export const ja: Partial<I18nMessages> = {
   pdfMeasureHintAngle: '3 点をクリック（辺 A → 頂点 → 辺 B）· Shift で 45° 固定 · Esc でキャンセル',
   pdfMeasureHintArea: '3 点以上をクリック · ダブルクリックまたは Enter で閉じる · Space でパン',
   pdfMeasureHintDistance: '2 点以上をクリック · ダブルクリックまたは Enter で確定 · Shift で 45° 固定 · Space でパン',
+  recentOnDevice: 'このデバイスのファイル',
+  recentCopy: '自動コピー（ファイルには未保存）',
+  recentEmpty: 'ここで開いたり保存したりしたファイルが表示されます。',
+  openInNewWindowBody: '別のウィンドウで開きます。この文書はそのまま残ります。',
+  openInNewWindowConfirm: '開く',
+  openUnsupported: 'このファイルはここでは開けません。Word、Excel、PowerPoint のファイルに対応しています。',
+  openHandoffFailed:
+    'ブラウザーがファイルを渡せませんでした。シークレットウィンドウの場合は通常のウィンドウでお試しください。',
+  openRecentMissing: 'このファイルは元の場所にありません。移動、名前の変更、または削除された可能性があります。',
+  openRecentDenied: 'ブラウザーがこのファイルを読み取れませんでした。「開く」からお試しください。',
+  paragraphOptions: '段落',
+  paragraphOptionsHint: '段落：配置、インデント、間隔、行間',
 };

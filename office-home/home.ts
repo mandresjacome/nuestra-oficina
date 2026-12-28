@@ -1,7 +1,14 @@
-import { deleteDoc, listDocs, pruneExpired } from '../lib/history/store';
-import type { HistoryDoc } from '../lib/history/types';
+import { deleteDoc, pruneExpired } from '../lib/history/store';
 import { stashPendingFile } from '../lib/pending-open';
-import { APPS } from './apps.mjs';
+import { pickFile } from '../lib/pick-file';
+import {
+  forgetRecentFile,
+  listRecent,
+  programOf,
+  readRecentFile,
+  rememberRecentFile,
+  type RecentEntry,
+} from '../lib/recent-files';
 import './home.css';
 
 /** Chromium only: the browser's own offer to install the page. */
@@ -17,9 +24,8 @@ declare global {
   }
 }
 
-const RECENT = 6;
+const RECENT = 8;
 const current = document.body.dataset.app;
-const appOf = (ext: string) => APPS.find(({ opens }) => opens.includes(ext));
 
 const notice = document.querySelector<HTMLElement>('[data-notice]');
 function say(message: string): void {
@@ -28,12 +34,12 @@ function say(message: string): void {
   notice.hidden = false;
 }
 
-async function open(file: File): Promise<void> {
-  const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
-  const app = appOf(ext);
+/** `handle`: the browser's reference to the file, for the recent list. */
+async function open(file: File, handle?: FileSystemFileHandle): Promise<void> {
+  const app = programOf(file.name);
   if (!app) {
     say(
-      ext === 'pdf'
+      /\.pdf$/i.test(file.name)
         ? 'Los PDF se abren en Nuestro PDF.'
         : 'Ese archivo no se puede abrir aquí. Sirven los de Word, Excel y PowerPoint.',
     );
@@ -43,24 +49,17 @@ async function open(file: File): Promise<void> {
     say('El navegador no dejó pasar el archivo. Si estás en una ventana de incógnito, prueba en una normal.');
     return;
   }
+  await rememberRecentFile(handle);
   // A first visit is still installing the worker the editor relies on.
   await window.__prepareLocalNavigation?.();
   location.href = `/${app.path}/editor?locale=es&open=local`;
 }
 
-const input = document.createElement('input');
-input.type = 'file';
-input.hidden = true;
-document.body.append(input);
-input.addEventListener('change', () => {
-  const file = input.files?.[0];
-  if (file) void open(file);
-});
 for (const button of document.querySelectorAll<HTMLElement>('[data-open]')) {
-  button.addEventListener('click', () => {
-    input.accept = button.dataset.open ?? '';
-    input.value = '';
-    input.click();
+  button.addEventListener('click', async () => {
+    const extensions = (button.dataset.open ?? '').split(',').map((ext) => ext.replace('.', ''));
+    const picked = await pickFile(extensions, 'Archivos que se pueden abrir');
+    if (picked) await open(picked.file, picked.handle);
   });
 }
 
@@ -76,7 +75,12 @@ addEventListener('drop', (event) => {
   event.preventDefault();
   dragging(-depth);
   const file = event.dataTransfer?.files[0];
-  if (file) void open(file);
+  if (!file) return;
+  // Asked for before anything else: what was dropped is gone after this event.
+  const item = [...(event.dataTransfer?.items ?? [])].find(({ kind }) => kind === 'file') as
+    (DataTransferItem & { getAsFileSystemHandle?: () => Promise<FileSystemHandle | null> }) | undefined;
+  const dropped = Promise.resolve(item?.getAsFileSystemHandle?.()).catch(() => null);
+  void dropped.then((handle) => open(file, handle?.kind === 'file' ? (handle as FileSystemFileHandle) : undefined));
 });
 
 window.launchQueue?.setConsumer(({ files }) => {
@@ -84,7 +88,7 @@ window.launchQueue?.setConsumer(({ files }) => {
   if (handle)
     void handle
       .getFile()
-      .then(open)
+      .then((file) => open(file, handle))
       .catch(() => say('No se pudo leer ese archivo. Ábrelo desde aquí con «Abrir archivo».'));
 });
 
@@ -145,46 +149,57 @@ function ago(time: number): string {
   return 'hace un momento';
 }
 
-function row(doc: HistoryDoc, path: string): HTMLLIElement {
+async function openRecent(id: number): Promise<void> {
+  const read = await readRecentFile(id);
+  if (read === 'missing') say('Ese archivo ya no está donde estaba. Puede que lo hayan movido, renombrado o borrado.');
+  else if (read === 'denied') say('El navegador no pudo leer ese archivo. Ábrelo con «Abrir archivo».');
+  else await open(read.file, read.handle);
+  await showRecent();
+}
+
+function row({ kind, id, name, program, at }: RecentEntry): HTMLLIElement {
   const item = document.createElement('li');
-  const link = document.createElement('a');
-  link.href = `/${path}/editor?locale=es&saved=${encodeURIComponent(doc.id)}`;
+  const isCopy = kind === 'copy';
+  const go = document.createElement(isCopy ? 'a' : 'button');
+  go.className = 'go';
+  if (go instanceof HTMLAnchorElement) {
+    go.href = `/${program}/editor?locale=es&saved=${encodeURIComponent(id)}`;
+  } else {
+    go.type = 'button';
+    go.addEventListener('click', () => void openRecent(Number(id)));
+  }
   const icon = document.createElement('img');
-  icon.src = `/icons/${path}/64.png`;
+  icon.src = `/icons/${program}/64.png`;
   icon.alt = '';
   const title = document.createElement('b');
-  title.textContent = doc.title;
+  title.textContent = name;
   const time = document.createElement('time');
-  time.dateTime = new Date(doc.updatedAt).toISOString();
-  time.textContent = ago(doc.updatedAt);
-  link.append(icon, title, time);
+  time.dateTime = new Date(at).toISOString();
+  time.textContent = isCopy ? `Copia automática · ${ago(at)}` : ago(at);
+  go.append(icon, title, time);
   const remove = document.createElement('button');
   remove.type = 'button';
   remove.className = 'round';
-  remove.title = 'Borrar esta copia';
-  remove.setAttribute('aria-label', `Borrar la copia de ${doc.title}`);
+  remove.title = isCopy ? 'Borrar esta copia' : 'Quitar de la lista';
+  remove.setAttribute('aria-label', isCopy ? `Borrar la copia de ${name}` : `Quitar ${name} de la lista`);
   remove.innerHTML = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   remove.addEventListener('click', async () => {
-    if (!confirm(`¿Borrar la copia automática de «${doc.title}»? El archivo de tu carpeta no se toca.`)) return;
-    await deleteDoc(doc.id);
+    if (!isCopy) await forgetRecentFile(Number(id));
+    else if (confirm(`¿Borrar la copia automática de «${name}»? El archivo de tu carpeta no se toca.`))
+      await deleteDoc(id);
+    else return;
     await showRecent();
   });
-  item.append(link, remove);
+  item.append(go, remove);
   return item;
 }
 
 async function showRecent(): Promise<void> {
   const section = document.querySelector<HTMLElement>('[data-recent]');
   if (!section) return;
-  const { items } = await listDocs({ pageSize: 200 });
-  const rows = items
-    .flatMap((doc) => {
-      const path = appOf(doc.ext)?.path;
-      return path && (!current || path === current) ? [row(doc, path)] : [];
-    })
-    .slice(0, RECENT);
-  section.querySelector('ul')?.replaceChildren(...rows);
-  section.hidden = !rows.length;
+  const entries = await listRecent({ program: current });
+  section.querySelector('ul')?.replaceChildren(...entries.slice(0, RECENT).map(row));
+  section.hidden = !entries.length;
 }
 void pruneExpired().then(showRecent);
 // Coming back from the editor can restore this page as it was left.

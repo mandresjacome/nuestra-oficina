@@ -112,6 +112,18 @@ function queueEditorOperation<T>(operation: () => Promise<T>): Promise<T> {
 // next document replaces it.
 let currentDocumentBlobUrl: string | null = null;
 
+let preparationTimer: number | undefined;
+
+function keepPreparingEditorIframe(): void {
+  window.clearInterval(preparationTimer);
+  if (prepareEditorIframe()) return;
+  const timer = window.setInterval(() => {
+    if (prepareEditorIframe()) window.clearInterval(timer);
+  }, 200);
+  preparationTimer = timer;
+  window.setTimeout(() => window.clearInterval(timer), 15_000);
+}
+
 /**
  * v9 editor creation against the OnlyOffice Personal vendor build. Unlike the
  * old Web Mode path, this build is driven entirely through the public
@@ -190,6 +202,8 @@ function createPersonalEditorInstance(config: {
       lang: editorLang,
       // Pesos, dates and centimetres: plain Spanish means euros to the engine.
       ...(editorLang === 'es' ? { region: 'es-CO' } : {}),
+      // Turns the File menu's recent list on; guards/file-menu.ts fills it.
+      ...(!isEmbedMode() ? { recent: [] } : {}),
       user: {
         id: 'local-user',
         name: 'Guest',
@@ -242,11 +256,7 @@ function createPersonalEditorInstance(config: {
         // The SDK pieces the preparation patches can land after onAppReady;
         // keep re-applying (idempotent, cheap) until everything is in place
         // or the safety cap expires, whichever comes first.
-        if (prepareEditorIframe()) return;
-        const timer = window.setInterval(() => {
-          if (prepareEditorIframe()) window.clearInterval(timer);
-        }, 200);
-        window.setTimeout(() => window.clearInterval(timer), 15_000);
+        keepPreparingEditorIframe();
       },
       onDocumentReady: () => {
         markDocumentContentReady();
@@ -257,8 +267,10 @@ function createPersonalEditorInstance(config: {
         // third for the rest of the session is exactly the kind of ballast
         // that gets a phone's canvas discarded under memory pressure (#145).
         releaseOpenAttemptBytes();
-        // Re-apply in case the header rendered after onAppReady.
-        prepareEditorIframe();
+        // Re-apply in case the header rendered after onAppReady, and keep at it:
+        // on a slow first visit the cap above can expire before the document,
+        // and the parts of the editor that load after it, are here.
+        keepPreparingEditorIframe();
         // This is a freshly mounted editor whose panels are whatever the
         // mount-time customization made them.
         resetCompactLayoutState();

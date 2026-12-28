@@ -634,4 +634,17 @@ export const de: Partial<I18nMessages> = {
   pdfMeasureHintAngle: '3 Punkte klicken (Schenkel A → Scheitel → Schenkel B) · Shift 45° · Esc abbrechen',
   pdfMeasureHintArea: '3+ Eckpunkte klicken · Doppelklick oder Enter schließt · Leertaste verschiebt',
   pdfMeasureHintDistance: '2+ Punkte klicken · Doppelklick oder Enter beendet · Shift 45° · Leertaste verschiebt',
+  recentOnDevice: 'Datei auf diesem Gerät',
+  recentCopy: 'Automatische Kopie, nicht in einer Datei gespeichert',
+  recentEmpty: 'Hier erscheinen die Dateien, die du öffnest oder speicherst.',
+  openInNewWindowBody: 'Sie wird in einem anderen Fenster geöffnet; dieses Dokument bleibt, wie es ist.',
+  openInNewWindowConfirm: 'Öffnen',
+  openUnsupported: 'Diese Datei kann hier nicht geöffnet werden. Möglich sind Word-, Excel- und PowerPoint-Dateien.',
+  openHandoffFailed:
+    'Der Browser hat die Datei nicht weitergegeben. Versuche es statt im privaten in einem normalen Fenster.',
+  openRecentMissing:
+    'Diese Datei ist nicht mehr dort, wo sie war. Vielleicht wurde sie verschoben, umbenannt oder gelöscht.',
+  openRecentDenied: 'Der Browser konnte diese Datei nicht lesen. Versuche es mit „Öffnen“.',
+  paragraphOptions: 'Absatz',
+  paragraphOptionsHint: 'Absatz: Ausrichtung, Einzüge, Abstände und Zeilenabstand',
 };

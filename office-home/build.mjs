@@ -78,8 +78,8 @@ const drop = (extensions, accepts) => `
       </div>`;
 const recent = `
       <section class="recent" data-recent hidden>
-        <h2>Seguir donde ibas</h2>
-        <p>Copias automáticas de este equipo. Se borran solas a los 7 días sin usarlas: guarda siempre tu archivo en una carpeta.</p>
+        <h2>Archivos recientes</h2>
+        <p>Lo que abriste o guardaste aquí. Las copias automáticas se borran solas a los 7 días sin usarlas: guarda siempre tu archivo en una carpeta.</p>
         <ul></ul>
       </section>`;
 const notice = '<p class="notice" role="status" data-notice hidden></p>';

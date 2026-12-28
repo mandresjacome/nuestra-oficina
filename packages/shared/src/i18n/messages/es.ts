@@ -623,4 +623,16 @@ export const es: Partial<I18nMessages> = {
   pdfMeasureHintArea: 'Haz clic en 3+ vértices · Doble clic o Enter para cerrar · Espacio para desplazar',
   pdfMeasureHintDistance:
     'Haz clic en 2+ puntos · Doble clic o Enter para finalizar · Shift 45° · Espacio para desplazar',
+  recentOnDevice: 'Archivo de este equipo',
+  recentCopy: 'Copia automática, sin guardar en un archivo',
+  recentEmpty: 'Aquí van a aparecer los archivos que abras o guardes.',
+  openInNewWindowBody: 'Se abre en otra ventana; este documento se queda como está.',
+  openInNewWindowConfirm: 'Abrir',
+  openUnsupported: 'Ese archivo no se puede abrir aquí. Sirven los de Word, Excel y PowerPoint.',
+  openHandoffFailed:
+    'El navegador no dejó pasar el archivo. Si estás en una ventana de incógnito, prueba en una normal.',
+  openRecentMissing: 'Ese archivo ya no está donde estaba. Puede que lo hayan movido, renombrado o borrado.',
+  openRecentDenied: 'El navegador no pudo leer ese archivo. Prueba con «Abrir».',
+  paragraphOptions: 'Párrafo',
+  paragraphOptionsHint: 'Párrafo: alineación, sangrías, espaciado e interlineado',
 };

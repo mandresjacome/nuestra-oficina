@@ -13,6 +13,8 @@ test.describe.configure({ timeout: 240_000 });
 test.beforeEach(async ({ context }) => {
   await context.addInitScript(() => {
     Object.defineProperty(window, 'showSaveFilePicker', { value: undefined, configurable: true });
+    // Its dialog is the system's own: test/e2e/recent-files.spec.ts stands in for it.
+    Object.defineProperty(window, 'showOpenFilePicker', { value: undefined, configurable: true });
   });
 });
 
